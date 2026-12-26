@@ -1,6 +1,6 @@
 # The PR Gazette — Prasanna Rajendran
 
-> Personal portfolio of Prasanna Rajendran, a Chennai-based software engineer and project manager with 7+ years in FinTech. The site is a single page laid out as a vintage newspaper.
+> Personal portfolio of Prasanna Rajendran, a Chennai-based software engineer and project manager with 7+ years in FinTech. The site is laid out as a vintage newspaper: one main page, plus a page for each larger project.
 
 Current role: Project Manager, Development. Earlier roles: Software Engineer, Senior Software Engineer, Assistant Project Manager, Deputy Project Manager.
 
@@ -14,6 +14,16 @@ Focus areas: software engineering, project management, FinTech, TypeScript, .NET
 - [Lab](https://prasannar.com/#lab): side projects and self-hosted services
 - [Photos](https://prasannar.com/#photos), [Books](https://prasannar.com/#books), [Travel](https://prasannar.com/#travel), [Hobbies](https://prasannar.com/#hobbies)
 - [Contact](https://prasannar.com/#contact)
+
+## Projects
+
+- [All projects and self-hosted services](https://prasannar.com/lab)
+- [HushKey Vault](https://prasannar.com/lab/hushkey-vault): open-source, zero-knowledge password manager
+- [MeGPT](https://prasannar.com/lab/megpt): AI twin that answers questions about him
+- [India Fintech Guardrails](https://prasannar.com/lab/india-fintech-guardrails): agent skill with RBI, NPCI, DPDP, CERT-In and UIDAI rules
+- [.gitignored for VS Code](https://prasannar.com/lab/gitignored-vscode-extension): hides gitignored files with one click
+- [Cafe Milano App](https://prasannar.com/lab/cafe-milano-app): offline-first bakery order app for Android
+- [Telegram AI Bot](https://prasannar.com/lab/telegram-ai-bot): AI assistant on Cloudflare Workers
 
 ## Profiles
 

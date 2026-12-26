@@ -167,12 +167,15 @@ export default function Masthead() {
         {/* Right - About the Editor */}
         <div className="section-padding-x section-padding-y" style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(8px, 1.8vw, 9px)', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px' }}>About the Editor</div>
+          <p style={{ fontFamily: '"Bodoni Moda", serif', fontSize: '16px', fontWeight: 700, lineHeight: 1.3, color: 'var(--fg)', margin: '0 0 8px' }}>
+            Prasanna Rajendran (PR) · Prasanna R
+          </p>
           <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.65, color: 'var(--fg)', margin: 0 }}>
             Prasanna Rajendran has spent the better part of a decade inside the circuitry of non-banking finance (first writing code, then shaping the systems around it, and eventually taking responsibility for what happens when those systems meet the real world). 
           </p>
           {/* Portrait */}
           <div style={{ marginTop: '20px', height: 'clamp(280px, 40vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
-            <Image src="/pr-masthead-still-profes.webp" alt="Prasanna Rajendran" fill priority sizes="(max-width: 1023px) 100vw, 33vw" style={{ objectFit: 'cover', objectPosition: 'center 20%', filter: 'grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85)' }} />
+            <Image src="/pr-masthead-still-profes.webp" alt="Prasanna Rajendran, Chennai" fill priority sizes="(max-width: 1023px) 100vw, 33vw" style={{ objectFit: 'cover', objectPosition: 'center 20%', filter: 'grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85)' }} />
             <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(14,14,12,0.6))', padding: '12px 8px 6px' }}>
               <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'rgba(244,239,230,0.8)', letterSpacing: '.08em' }}>Chennai · 2024</span>
             </div>

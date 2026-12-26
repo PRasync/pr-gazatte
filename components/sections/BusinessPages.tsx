@@ -185,7 +185,7 @@ export default function BusinessPages() {
           <div style={{ flex: 1, minHeight: '500px', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
             <Image
               src="/pr-business-still.webp"
-              alt="Career — Prasanna Rajendran"
+              alt="Prasanna Rajendran, Chennai"
               fill
               style={{ objectFit: 'cover', filter: 'grayscale(0.9) sepia(0.75) contrast(0.9) brightness(0.95)' }}
             />

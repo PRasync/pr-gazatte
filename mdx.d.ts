@@ -23,6 +23,11 @@ declare module '*.mdx' {
     name: string; status: string; statusColor: string; subtitle: string;
     body: string; tags: string[]; links: { label: string; href: string }[];
     footnote?: string;
+    page?: {
+      slug: string; title: string; description: string; intro: string;
+      sections: { heading: string; paragraphs: string[] }[];
+      stack: [string, string][];
+    };
   }[]
   export const services: { name: string; desc: string; url: string }[]
   export const stack: [string, string][]
