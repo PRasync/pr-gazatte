@@ -4,7 +4,7 @@ import { getMonthYear } from '@/utils/date'
 import { useEffect, useState, useRef } from 'react'
 
 const colophonCols = [
-  { heading: 'Published By',    lines: ['Prasanna Rajendran', 'Editor, Engineer, PM', 'Chennai, India'] },
+  { heading: 'Published By',    lines: ['Prasanna Rajendran (PRasync) — Chennai, India', 'Editor, Engineer, PM'] },
   { heading: 'Technical Stack', lines: ['Next.js 15 · React 19', 'TypeScript · Tailwind v4', 'Cloudflare Pages'] },
   { heading: 'Colophon',        lines: ['An independent publication.', 'All opinions are those of the Editor.', 'Printed on recycled electrons.'] },
   { heading: 'Edition',         lines: ['Vol. I, No. 1', getMonthYear(), 'All rights reserved'] },

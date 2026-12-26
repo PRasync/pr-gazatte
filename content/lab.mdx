@@ -10,6 +10,222 @@ export const projects = [
       { label: 'GitHub', href: 'https://github.com/PRasync/hushkey-vault-app' },
       { label: 'Live', href: 'https://hushkeyvault.vercel.app/' },
     ],
+    page: {
+      slug: 'hushkey-vault',
+      title: 'HushKey Vault',
+      description: 'HushKey Vault is an open-source, zero-knowledge password manager built by Prasanna Rajendran, a software engineer in Chennai.',
+      intro: 'HushKey Vault is an open-source password manager by Prasanna Rajendran. It encrypts your data on your own device, before anything reaches a server.',
+      sections: [
+        {
+          heading: 'What it does',
+          paragraphs: [
+            'It stores logins, cards, identities, secure notes, WiFi credentials and SSH keys. A security dashboard points out weak, reused and breached passwords.',
+            'Items and whole vaults can be shared with links that expire and ask for a password. It installs on a phone or desktop as a web app, and it can import from other password managers.',
+          ],
+        },
+        {
+          heading: 'How the vault stays locked',
+          paragraphs: [
+            'One random 32-byte vault key encrypts every item, name and file. That key is never stored as it is. The passphrase, the recovery code, the PIN and biometrics each hold their own locked copy, so changing a PIN never touches the data.',
+            'The PIN never leaves the device, and neither does anything made from it. Six digits are too few to protect data that leaks.',
+          ],
+        },
+        {
+          heading: 'What the server can still see',
+          paragraphs: [
+            'Zero-knowledge does not mean zero metadata. The server can read your email address, your device names, item types, folder names and dates. It cannot read item names, passwords, notes or files.',
+            'The trade-off is real. Lose the passphrase, the recovery code and every device with a PIN, and the data is gone.',
+          ],
+        },
+      ],
+      stack: [
+        ['Frontend', 'React 19 · TypeScript · Vite'],
+        ['Styling', 'Tailwind CSS'],
+        ['Local storage', 'IndexedDB via Dexie.js'],
+        ['Sync', 'Supabase'],
+        ['Encryption', 'AES-256-GCM · Argon2id'],
+        ['License', 'MIT'],
+      ],
+    },
+  },
+  {
+    name: 'MeGPT',
+    status: 'Live',
+    statusColor: '#2a7a3b',
+    subtitle: 'My AI twin · Answers questions about me',
+    body: 'Ask it about my work, my travels or my opinions. It looks up the answer in my notes, then replies in my voice. It runs on my own server, so I can only blame myself.',
+    tags: ['RAG', 'FastAPI', 'Qdrant'],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/PRasync/MeGPT' },
+      { label: 'Live', href: 'https://ai.prasannar.com' },
+    ],
+    page: {
+      slug: 'megpt',
+      title: 'MeGPT',
+      description: 'MeGPT is an AI twin of Prasanna Rajendran. It answers questions about his work, projects and travels, and runs on his own server.',
+      intro: 'MeGPT is an AI twin of Prasanna Rajendran. Ask it about his work, projects, opinions or travels, and it answers from a private set of notes about him.',
+      sections: [
+        {
+          heading: 'How it answers',
+          paragraphs: [
+            'A first step checks whether the question is on topic, and rewrites a follow-up like "and before that?" into a full question. Then two searches run together. One looks for meaning, the other for exact words.',
+            'The two result lists are merged, and the best five notes go to the language model. It writes the reply from those notes, streamed word by word.',
+          ],
+        },
+        {
+          heading: 'Why two searches',
+          paragraphs: [
+            'Meaning search knows that "Does he cook?" and "Is he into food?" are close. It is weaker on exact names. Keyword search is the reverse: it finds a rare project name at once. Each covers the blind spot of the other.',
+          ],
+        },
+        {
+          heading: 'How it is checked',
+          paragraphs: [
+            'A set of 45 visitor questions, each matched to the notes that should answer it, tests the search. Another test fails if a private topic gets into the notes.',
+          ],
+        },
+      ],
+      stack: [
+        ['Frontend', 'Next.js · Tailwind CSS'],
+        ['Backend', 'FastAPI · Python'],
+        ['Search', 'Qdrant · BM25'],
+        ['Model', 'gpt-oss-120b on Groq'],
+        ['Storage', 'PocketBase'],
+        ['Hosting', 'Docker Compose on my own server'],
+      ],
+    },
+  },
+  {
+    name: 'India Fintech Guardrails',
+    status: 'Beta',
+    statusColor: 'var(--accent)',
+    subtitle: 'Agent skill · RBI, NPCI, DPDP, CERT-In, UIDAI',
+    body: 'AI coding agents write decent code and get Indian finance rules wrong. This skill hands them the rulebook, with the paragraph to cite. Seven years in FinTech, packed into a folder.',
+    tags: ['agent skill', 'compliance', 'Python'],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/PRasync/india-fintech-guardrails' },
+    ],
+    page: {
+      slug: 'india-fintech-guardrails',
+      title: 'India Fintech Guardrails',
+      description: 'An open-source agent skill by Prasanna Rajendran that teaches AI coding agents RBI, NPCI, DPDP, CERT-In and UIDAI rules.',
+      intro: 'An open-source skill by Prasanna Rajendran that teaches AI coding agents the Indian fintech rulebook: RBI, NPCI, DPDP, CERT-In and UIDAI.',
+      sections: [
+        {
+          heading: 'What it does',
+          paragraphs: [
+            'It warns while you code. If a loan app asks for the contact list, or borrower data sits outside India, it says so and proposes the fix.',
+            'It also helps design AI agents and data flows before you build them, and it can review a whole repository. The review cites the paragraph behind every item, and says whether that rule is binding, guidance or still upcoming.',
+          ],
+        },
+        {
+          heading: 'Who it is for',
+          paragraphs: [
+            'Engineers at NBFCs, banks and digital lenders, and the vendors who build for them. It does not cover payment aggregators, prepaid instruments, SEBI or IRDAI yet.',
+          ],
+        },
+        {
+          heading: 'What it is not',
+          paragraphs: [
+            'It is a beta, and a compliance professional has not reviewed it yet. It is engineering guidance, not legal advice, and it does not make code compliant on its own.',
+          ],
+        },
+        {
+          heading: 'Install it',
+          paragraphs: [
+            'For Claude Code, Codex, Copilot, Cursor, Gemini CLI and most other agents, run: npx skills add PRasync/india-fintech-guardrails',
+          ],
+        },
+      ],
+      stack: [
+        ['Format', 'Agent skill'],
+        ['Scanner', 'Python, standard library only'],
+        ['Detectors', '40, all offline'],
+        ['License', 'MIT'],
+      ],
+    },
+  },
+  {
+    name: 'Cafe Milano App',
+    status: 'Live',
+    statusColor: '#2a7a3b',
+    subtitle: 'Bakery order management · Android',
+    body: 'A bakery takes orders in the morning, bakes them, and collects the money later. This app runs that whole loop on one phone, with no internet and no account.',
+    tags: ['Flutter', 'offline-first', 'SQLite'],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/PRasync/cafe-milano-app' },
+    ],
+    page: {
+      slug: 'cafe-milano-app',
+      title: 'Cafe Milano App',
+      description: 'The Cafe Milano app is an offline-first Android app for daily bakery orders, built in Flutter by Prasanna Rajendran.',
+      intro: 'An Android app by Prasanna Rajendran that runs the daily orders of a bakery. It works without internet, a server or an account.',
+      sections: [
+        {
+          heading: 'What it does',
+          paragraphs: [
+            'Orders are taken for each customer shop from a catalogue, with a price for each product at each shop. A kitchen view shows what still has to be made.',
+            'A ledger records payments and outstanding balances, and prints a statement for each customer as a PDF. A dashboard sums up sales, item movement and money still owed.',
+          ],
+        },
+        {
+          heading: 'Why it works offline',
+          paragraphs: [
+            'Everything lives in a database on the phone, so a bad connection never stops an order. Data moves to another device through a backup file.',
+          ],
+        },
+      ],
+      stack: [
+        ['App', 'Flutter · Dart'],
+        ['Database', 'SQLite via Drift'],
+        ['State', 'Riverpod'],
+        ['Platform', 'Android'],
+      ],
+    },
+  },
+  {
+    name: '.gitignored',
+    status: 'Live',
+    statusColor: '#2a7a3b',
+    subtitle: 'VS Code extension',
+    body: 'One button in the VS Code Explorer that hides everything your .gitignore ignores. Press it again and the clutter returns. Small problem, small tool.',
+    tags: ['VS Code', 'TypeScript'],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/PRasync/gitignored' },
+      { label: 'Marketplace', href: 'https://marketplace.visualstudio.com/items?itemName=PRLabs.git-ignored' },
+    ],
+    page: {
+      slug: 'gitignored-vscode-extension',
+      title: '.gitignored for VS Code',
+      description: '.gitignored is a free VS Code extension by Prasanna Rajendran that shows or hides the files in your .gitignore with one click.',
+      intro: 'A small VS Code extension by Prasanna Rajendran. One button in the Explorer shows or hides the files listed in your .gitignore.',
+      sections: [
+        {
+          heading: 'What it does',
+          paragraphs: [
+            'You can switch from the Explorer toolbar, the status bar or the Command Palette. The status bar always shows the current state, and each workspace remembers it.',
+            'Hover over a line in your .gitignore to read what the pattern means in plain English, and how many files it matches.',
+          ],
+        },
+        {
+          heading: 'How it stays safe',
+          paragraphs: [
+            'It adds its own patterns to the files.exclude setting of the workspace, and removes only those. Your own entries are never touched. If you edit .gitignore while files are hidden, the list updates.',
+          ],
+        },
+        {
+          heading: 'Limits',
+          paragraphs: [
+            'It reads only the .gitignore at the root of the folder. Negation patterns, the ones that start with an exclamation mark, are not supported, because VS Code has no way to express them.',
+          ],
+        },
+      ],
+      stack: [
+        ['Platform', 'VS Code'],
+        ['Settings to configure', 'None'],
+        ['License', 'MIT'],
+      ],
+    },
   },
   {
     name: 'TG · AI RAG Chatbot',
@@ -21,6 +237,35 @@ export const projects = [
     links: [
       { label: 'GitHub', href: 'https://github.com/PRasync/tg-ai-bot' },
     ],
+    page: {
+      slug: 'telegram-ai-bot',
+      title: 'Telegram AI Bot',
+      description: 'An open-source Telegram AI assistant on Cloudflare Workers, built by Prasanna Rajendran, a software engineer in Chennai.',
+      intro: 'A personal assistant that lives in Telegram, built by Prasanna Rajendran. It runs on Cloudflare Workers, so there is no server to look after.',
+      sections: [
+        {
+          heading: 'What it does',
+          paragraphs: [
+            'You chat with it in plain language. It keeps the context of the conversation, sets reminders, and tracks tasks and habits.',
+            'It is an experiment, not a product. The code is open, and anyone can run a copy with their own keys.',
+          ],
+        },
+        {
+          heading: 'How it is put together',
+          paragraphs: [
+            'Telegram sends each message to a Cloudflare Worker through a webhook. The Worker passes it to a language model, either Groq or Google Gemini, and sends the answer back.',
+            'Conversation history and user data live in D1, the Cloudflare SQL database. Session data sits in KV. API keys are stored as Cloudflare secrets, not in the code.',
+          ],
+        },
+      ],
+      stack: [
+        ['Runtime', 'Cloudflare Workers'],
+        ['Database', 'Cloudflare D1 (SQLite)'],
+        ['Session data', 'Cloudflare KV'],
+        ['Models', 'Groq · Google Gemini'],
+        ['Interface', 'Telegram Bot API'],
+      ],
+    },
   },
   {
     name: 'TG · Kiro CLI',
@@ -40,12 +285,16 @@ export const projects = [
     tags: [],
     links: [
       { label: 'GitHub', href: 'https://github.com/PRasync/pr-folio' },
-      { label: 'prasannar.com', href: 'https://prasannar.com' },
     ],
   },
 ]
 
 export const services = [
+  {
+    name: 'MeGPT',
+    desc: 'My AI twin, with its own vector database. It lives here, next to everything it talks about.',
+    url: 'ai.prasannar.com',
+  },
   {
     name: 'n8n',
     desc: 'Workflow automation. Self-hosted Zapier \u2014 without the bill or the data leaks.',
@@ -57,19 +306,39 @@ export const services = [
     url: 'affine.prasannar.com',
   },
   {
-    name: 'Netdata',
-    desc: 'Privacy-first analytics. Server Vitals tracked \u2014 E2E server monitoring.',
-    url: 'infra.prasannar.com',
-  },
-  {
     name: 'Umami',
     desc: 'Privacy-first analytics. Web Vitals tracked \u2014 no Google, no cookies, no guilt.',
     url: 'analytics.prasannar.com',
   },
   {
-    name: 'Portainer',
-    desc: 'Container management. Private-only via Tailscale. The cockpit nobody else sees.',
-    url: 'Tailscale VPN only',
+    name: 'Gatus',
+    desc: 'The public status page. It checks every service, so I hear about trouble before you do.',
+    url: 'status.prasannar.com',
+  },
+  {
+    name: 'Beszel',
+    desc: 'Server and container monitoring. CPU, memory and disk at a glance.',
+    url: 'infra.prasannar.com',
+  },
+  {
+    name: 'Karakeep',
+    desc: 'Bookmarks with full-text search. Where links go to be found again.',
+    url: 'Private',
+  },
+  {
+    name: 'Obsidian Sync',
+    desc: 'My notes, synced across devices through my own CouchDB.',
+    url: 'Private',
+  },
+  {
+    name: 'OpenList',
+    desc: 'One file browser for all my storage.',
+    url: 'Private',
+  },
+  {
+    name: 'PocketBase',
+    desc: 'A small backend in one file. It powers the side projects.',
+    url: 'Private',
   },
 ]
 
@@ -79,6 +348,9 @@ export const stack = [
   ['Private network', 'Tailscale'],
   ['Backup', 'OCI Object Storage · Daily · 7d'],
   ['Public exposure', 'Port 80 & 443 only'],
+  ['Containers', 'Docker Compose'],
+  ['Monitoring', 'Gatus + Beszel'],
+  ['Intrusion blocking', 'Fail2ban'],
 ]
 
 export const running = [

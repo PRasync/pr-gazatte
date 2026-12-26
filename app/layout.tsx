@@ -91,7 +91,7 @@ const person = {
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: 'Prasanna Rajendran',
-  alternateName: ['PR', 'Prasanna R', 'PRasync'],
+  alternateName: ['PR', 'Prasanna R', 'PR Prasanna', 'PRasync'],
   url: SITE_URL,
   image: `${SITE_URL}/pr-masthead-still-profes.webp`,
   jobTitle: 'Software Engineer & Project Manager',
@@ -135,6 +135,7 @@ const jsonLd = {
 
 // The static light favicon links (data-fav="1") stay as React rendered them: changing their href makes
 // React add them back on hydration. For the dark theme, dark copies (data-fav="js") go after them; browsers use the last icon.
+// data-splash is the black cover under the splash. Only "/" has the splash that removes it, so other pages must never set it.
 const themeScript = `(function(){
   function fav(t){
     document.querySelectorAll('link[data-fav="js"]').forEach(function(el){el.remove()});
@@ -149,7 +150,7 @@ const themeScript = `(function(){
   try{var t=localStorage.getItem('theme')||'newsprint';document.documentElement.setAttribute('data-theme',t);fav(t);}catch(e){}
   // The favicon links parse after this script, so swap them once the document is parsed
   document.addEventListener('DOMContentLoaded',function(){fav(document.documentElement.getAttribute('data-theme')||'newsprint')});
-  try{if(!localStorage.getItem('prg-intro'))document.documentElement.setAttribute('data-splash','')}catch(e){}
+  try{if(location.pathname==='/'&&!localStorage.getItem('prg-intro'))document.documentElement.setAttribute('data-splash','')}catch(e){}
   new MutationObserver(function(ms){
     ms.forEach(function(m){if(m.attributeName==='data-theme')fav(document.documentElement.getAttribute('data-theme')||'newsprint')});
   }).observe(document.documentElement,{attributes:true});

@@ -448,7 +448,7 @@ export default function Classifieds() {
           <div className="cl-col4" style={{ position: 'relative', minHeight: '420px', overflow: 'hidden', border: '1px solid var(--cl-border-subtle)' }}>
             <Image
               src="/pr-contact-still.webp"
-              alt="Prasanna Rajendran"
+              alt="Prasanna Rajendran, Chennai"
               fill
               sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
               style={{ objectFit: 'cover', filter: 'grayscale(0.85) sepia(0.4) contrast(1.1) brightness(0.88)' }}

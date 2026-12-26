@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import { projects, services, stack } from '@/content/lab.mdx'
@@ -20,7 +21,18 @@ function StatusBadge({ label, color }: { label: string; color: string }) {
   )
 }
 
-export default function LabReport() {
+const moreLink = {
+  fontFamily: condensed, fontSize: '11px', fontWeight: 700, color: 'var(--fg)',
+  textTransform: 'uppercase', letterSpacing: '.08em',
+} as const
+
+// The front page shows the first few of each list in content/lab.mdx, so order matters there. /lab shows all of them (`full`).
+export default function LabReport({ full = false }: { full?: boolean }) {
+  const shownProjects = full ? projects : projects.slice(0, 4)
+  const shownServices = full ? services : services.slice(0, 5)
+  const shownStack = full ? stack : stack.slice(0, 5)
+  const Title = full ? 'h1' : 'h2'
+
   return (
     <section id="lab" style={{ borderBottom: '2px solid var(--fg)' }}>
       <style>{`
@@ -46,9 +58,9 @@ export default function LabReport() {
 
       {/* Title block */}
       <div className="section-padding-x" style={{ paddingTop: '28px', paddingBottom: 0 }}>
-        <h2 style={{ fontFamily: display, fontSize: 'clamp(32px, 6vw, 60px)', fontWeight: 900, lineHeight: 1.0, letterSpacing: '-0.02em', color: 'var(--fg)', margin: '0 0 6px' }}>
+        <Title style={{ fontFamily: display, fontSize: 'clamp(32px, 6vw, 60px)', fontWeight: 900, lineHeight: 1.0, letterSpacing: '-0.02em', color: 'var(--fg)', margin: '0 0 6px' }}>
           The <span style={{ color: 'var(--accent)' }}>Lab.</span>
-        </h2>
+        </Title>
         <p style={{ fontFamily: serif, fontSize: 'clamp(14px, 2.5vw, 19px)', fontStyle: 'italic', lineHeight: 1.45, color: 'var(--fg)', margin: '0 0 20px' }}>
           Where hypotheses meet hardware. Some experiments ship. Some teach lessons. All were worth it.
         </p>
@@ -72,11 +84,13 @@ export default function LabReport() {
           </p>
 
           {/* Project cards */}
-          {projects.map((p, i) => (
-            <div key={p.name} style={{ borderTop: '1px solid rgba(14,14,12,0.18)', padding: '18px 0', ...(i === projects.length - 1 ? { borderBottom: '1px solid rgba(14,14,12,0.18)' } : {}) }}>
+          {shownProjects.map((p, i) => (
+            <div key={p.name} style={{ borderTop: '1px solid rgba(14,14,12,0.18)', padding: '18px 0', ...(i === shownProjects.length - 1 ? { borderBottom: '1px solid rgba(14,14,12,0.18)' } : {}) }}>
               {/* Header row: title + status badge */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px', gap: '10px', flexWrap: 'wrap' }}>
-                <div style={{ fontFamily: display, fontSize: 'clamp(16px, 2vw, 20px)', fontWeight: 700, color: 'var(--fg)', lineHeight: 1.2 }}>{p.name}</div>
+                <div style={{ fontFamily: display, fontSize: 'clamp(16px, 2vw, 20px)', fontWeight: 700, color: 'var(--fg)', lineHeight: 1.2 }}>
+                  {p.page ? <Link href={`/lab/${p.page.slug}`} style={{ color: 'inherit' }}>{p.name}</Link> : p.name}
+                </div>
                 <StatusBadge label={p.status} color={p.statusColor} />
               </div>
               {/* Tags and links row */}
@@ -84,6 +98,9 @@ export default function LabReport() {
                 {p.tags.map(t => (
                   <span key={t} style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--sepia)', letterSpacing: '.04em' }}>#{t.replace(/\s+/g, '')}</span>
                 ))}
+                {p.page && (
+                  <Link href={`/lab/${p.page.slug}`} className="lab-link" style={{ ...moreLink, fontSize: '9px' }}>→ Full report</Link>
+                )}
                 {p.links.map(l => (
                   <a key={l.label} href={l.href} className="lab-link" style={{ fontFamily: condensed, fontSize: '9px', fontWeight: 700, color: 'var(--fg)', textDecoration: 'underline', textTransform: 'uppercase', letterSpacing: '.08em' }}>↗ {l.label}</a>
                 ))}
@@ -97,6 +114,10 @@ export default function LabReport() {
               )}
             </div>
           ))}
+
+          {!full && (
+            <Link href="/lab" className="lab-link" style={{ ...moreLink, display: 'inline-block', marginTop: '14px' }}>All {projects.length} projects and {services.length} services →</Link>
+          )}
 
           {/* Pull quote */}
           <blockquote style={{ margin: '24px 0 0', padding: '0' }}>
@@ -116,7 +137,7 @@ export default function LabReport() {
             <span style={{ color: 'var(--accent)' }}>One VM.</span><br />Zero excuses.
           </h3>
           <p style={{ fontFamily: condensed, fontSize: '10px', color: 'var(--sepia)', letterSpacing: '.04em', margin: '0 0 24px', lineHeight: 1.6 }}>
-            OCI Singapore · ARM · Ubuntu 24 · 200GB · Running since day one.
+            OCI Singapore · ARM · 4 cores · 24GB RAM · Ubuntu 22.04 · Running since day one.
           </p>
 
           {/* Services on duty */}
@@ -124,8 +145,8 @@ export default function LabReport() {
             Services on Duty
           </div>
 
-          {services.map((s, i) => (
-            <div key={s.name} style={{ borderBottom: i < services.length - 1 ? '1px solid rgba(14,14,12,0.1)' : 'none', padding: '12px 0' }}>
+          {shownServices.map((s, i) => (
+            <div key={s.name} style={{ borderBottom: i < shownServices.length - 1 ? '1px solid rgba(14,14,12,0.1)' : 'none', padding: '12px 0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block', flexShrink: 0 }} />
                 <span style={{ fontFamily: condensed, fontSize: '13px', fontWeight: 700, color: 'var(--fg)' }}>{s.name}</span>
@@ -143,7 +164,7 @@ export default function LabReport() {
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginTop: '24px', marginBottom: '12px' }}>
             Stack at a Glance
           </div>
-          {stack.map(([k, v]) => (
+          {shownStack.map(([k, v]) => (
             <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px dotted rgba(14,14,12,0.15)', padding: '6px 0' }}>
               <span style={{ fontFamily: condensed, fontSize: '11px', color: 'var(--fg)' }}>{k}</span>
               <span style={{ fontFamily: condensed, fontSize: '11px', color: 'var(--fg)', textAlign: 'right' }}>{v}</span>
