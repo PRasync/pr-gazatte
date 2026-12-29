@@ -89,7 +89,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
               {/* Header row: title + status badge */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px', gap: '10px', flexWrap: 'wrap' }}>
                 <div style={{ fontFamily: display, fontSize: 'clamp(16px, 2vw, 20px)', fontWeight: 700, color: 'var(--fg)', lineHeight: 1.2 }}>
-                  {p.page ? <Link href={`/lab/${p.page.slug}`} style={{ color: 'inherit' }}>{p.name}</Link> : p.name}
+                  {p.page ? <Link href={`/lab/${p.page.slug}`} data-project={p.name} style={{ color: 'inherit' }}>{p.name}</Link> : p.name}
                 </div>
                 <StatusBadge label={p.status} color={p.statusColor} />
               </div>
@@ -99,10 +99,10 @@ export default function LabReport({ full = false }: { full?: boolean }) {
                   <span key={t} style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--sepia)', letterSpacing: '.04em' }}>#{t.replace(/\s+/g, '')}</span>
                 ))}
                 {p.page && (
-                  <Link href={`/lab/${p.page.slug}`} className="lab-link" style={{ ...moreLink, fontSize: '9px' }}>→ Full report</Link>
+                  <Link href={`/lab/${p.page.slug}`} data-project={p.name} className="lab-link" style={{ ...moreLink, fontSize: '9px' }}>→ Full report</Link>
                 )}
                 {p.links.map(l => (
-                  <a key={l.label} href={l.href} className="lab-link" style={{ fontFamily: condensed, fontSize: '9px', fontWeight: 700, color: 'var(--fg)', textDecoration: 'underline', textTransform: 'uppercase', letterSpacing: '.08em' }}>↗ {l.label}</a>
+                  <a key={l.label} href={l.href} data-project={p.name} data-project-link={l.label} className="lab-link" style={{ fontFamily: condensed, fontSize: '9px', fontWeight: 700, color: 'var(--fg)', textDecoration: 'underline', textTransform: 'uppercase', letterSpacing: '.08em' }}>↗ {l.label}</a>
                 ))}
               </div>
               <div style={{ fontFamily: serif, fontSize: '12px', fontStyle: 'italic', color: 'var(--sepia)', marginBottom: '10px' }}>{p.subtitle}</div>

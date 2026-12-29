@@ -2,12 +2,18 @@
 
 import { useEffect, useRef } from 'react'
 import { track } from '@/lib/analytics'
+import { hasEngaged } from '@/lib/engagement'
 
 interface SectionTrackerProps {
   sectionIds: string[]
 }
 
 const DEPTH_MILESTONES = [25, 50, 75, 100]
+
+const IDLE_MS = 60_000 // stop counting after a minute without input
+const MIN_SECONDS = 2 // ignore sections that were only scrolled past
+
+const timeRange = (s: number) => (s < 10 ? '2-9s' : s < 30 ? '10-29s' : s < 60 ? '30-59s' : '60s+')
 
 export default function SectionTracker({ sectionIds }: SectionTrackerProps) {
   const currentHashRef = useRef('')
@@ -67,10 +73,47 @@ export default function SectionTracker({ sectionIds }: SectionTrackerProps) {
       })
     }
 
+    // Time per section: counts seconds while the tab is visible and the visitor is active.
+    // On the 3D page the flyover engine knows the section; elsewhere it comes from the scroll position.
+    const readSection = () =>
+      document.querySelector<HTMLElement>('.fly-ready')?.dataset.activeSection || getActiveSection() || 'front-page'
+    let section = readSection()
+    let seconds = 0
+    let lastInput = Date.now()
+
+    const sendSectionTime = () => {
+      if (seconds >= MIN_SECONDS && hasEngaged())
+        track('section_time', { section, seconds, range: timeRange(seconds) })
+      seconds = 0
+    }
+    const onActivity = () => {
+      lastInput = Date.now()
+    }
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') sendSectionTime()
+    }
+    const ticker = setInterval(() => {
+      const now = readSection()
+      if (now !== section) {
+        sendSectionTime()
+        section = now
+      }
+      if (document.visibilityState === 'visible' && Date.now() - lastInput < IDLE_MS) seconds += 1
+    }, 1000)
+    const activity = ['scroll', 'pointermove', 'pointerdown', 'keydown'] as const
+    activity.forEach((type) => window.addEventListener(type, onActivity, { passive: true }))
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', sendSectionTime)
+
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
 
     return () => {
+      sendSectionTime()
+      clearInterval(ticker)
+      activity.forEach((type) => window.removeEventListener(type, onActivity))
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', sendSectionTime)
       window.removeEventListener('scroll', onScroll)
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
     }
