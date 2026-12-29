@@ -51,6 +51,15 @@ export default function SectionTracker({ sectionIds }: SectionTrackerProps) {
       return active
     }
 
+    // On the 3D page the flyover engine knows the section; elsewhere it comes from the scroll position.
+    const readSection = () =>
+      document.querySelector<HTMLElement>('.fly-ready')?.dataset.activeSection || getActiveSection() || 'front-page'
+    // The front page has no hash. `/` and `/flat` share the same section names.
+    const syncHash = () => {
+      const now = readSection()
+      updateHash(now === 'front-page' ? '' : now)
+    }
+
     const checkScrollDepth = () => {
       const el = document.documentElement
       const scrolled = el.scrollTop + el.clientHeight
@@ -68,15 +77,12 @@ export default function SectionTracker({ sectionIds }: SectionTrackerProps) {
       if (rafRef.current !== null) return
       rafRef.current = requestAnimationFrame(() => {
         rafRef.current = null
-        updateHash(getActiveSection())
+        syncHash()
         checkScrollDepth()
       })
     }
 
     // Time per section: counts seconds while the tab is visible and the visitor is active.
-    // On the 3D page the flyover engine knows the section; elsewhere it comes from the scroll position.
-    const readSection = () =>
-      document.querySelector<HTMLElement>('.fly-ready')?.dataset.activeSection || getActiveSection() || 'front-page'
     let section = readSection()
     let seconds = 0
     let lastInput = Date.now()
@@ -93,6 +99,8 @@ export default function SectionTracker({ sectionIds }: SectionTrackerProps) {
       if (document.visibilityState === 'hidden') sendSectionTime()
     }
     const ticker = setInterval(() => {
+      // The 3D page glides on after the last scroll event, so check again here
+      syncHash()
       const now = readSection()
       if (now !== section) {
         sendSectionTime()
