@@ -91,7 +91,7 @@ export default async function LabProjectPage({ params }: Props) {
             <span style={label}>By Prasanna Rajendran</span>
             <span style={label}>Status: {project.status}</span>
             {project.links.map((l) => (
-              <a key={l.label} href={l.href} style={{ ...label, textDecoration: 'underline' }}>{l.label === 'Live' ? 'Open the app' : l.label}</a>
+              <a key={l.label} href={l.href} data-project={project.name} data-project-link={l.label} style={{ ...label, textDecoration: 'underline' }}>{l.label === 'Live' ? 'Open the app' : l.label}</a>
             ))}
           </div>
 
@@ -124,7 +124,7 @@ export default async function LabProjectPage({ params }: Props) {
           <ul style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 24px', listStyle: 'none', margin: 0, padding: 0 }}>
             {reports.filter((p) => p !== project).map((p) => (
               <li key={p.name}>
-                <Link href={`/lab/${p.page!.slug}`} style={{ fontFamily: serif, fontSize: '16px', color: 'var(--fg)', textDecoration: 'underline' }}>{p.page!.title}</Link>
+                <Link href={`/lab/${p.page!.slug}`} data-project={p.name} style={{ fontFamily: serif, fontSize: '16px', color: 'var(--fg)', textDecoration: 'underline' }}>{p.page!.title}</Link>
               </li>
             ))}
           </ul>

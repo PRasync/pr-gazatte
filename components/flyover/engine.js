@@ -1137,6 +1137,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (state.active !== -1) state.pulse = 1
       state.active = idx
       const sec = state.sections[idx]
+      // The tilted sheet breaks position checks from outside, so SectionTracker reads the section from here
+      root.dataset.activeSection = sec.node.querySelector('section[id], footer[id]')?.id || 'front-page'
       clearTimeout(sectionT)
       const name = sectionName(sec)
       sectionT = setTimeout(() => onEvent('flyover_section', { section: name }, `flyover_section:${name}`), SECTION_DWELL)

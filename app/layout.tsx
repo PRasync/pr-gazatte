@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import EngagementTracker from '@/components/EngagementTracker'
 import Script from 'next/script'
 import localFont from 'next/font/local'
 import './globals.css'
@@ -196,6 +197,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             data-performance="true"
           />
         )}
+        {/* Umami replays and heatmaps. Both are switched on or off in the Umami website settings. */}
+        {process.env.NODE_ENV === 'production' && (
+          <Script
+            id="umami-recorder"
+            strategy="afterInteractive"
+            src="https://analytics.prasannar.com/recorder.js"
+            data-website-id="18165b1e-f4f6-4032-a2fc-d65f2daa0c74"
+          />
+        )}
+        <EngagementTracker />
       </body>
     </html>
   )
