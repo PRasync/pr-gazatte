@@ -193,6 +193,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             src={process.env.NEXT_PUBLIC_UMAMI_URL}
             data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
             data-auto-track="true"
+            data-performance="true"
+            data-exclude-hash="true"
           />
         )}
       </body>
