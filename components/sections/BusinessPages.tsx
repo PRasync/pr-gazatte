@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { ContinuedLink } from '@/components/InsidePage'
 import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import { timeline, numbers } from '@/content/career.mdx'
@@ -22,7 +23,10 @@ const editorial = [
   'The software engineer who taught himself the discipline of test-driven development is the same person now accountable for eight others doing the same. The distance between those two points is not measured in years, but in judgment calls made under pressure.',
 ]
 
-export default function BusinessPages() {
+// The front page lists the roles; /career adds the story behind each one (`full`).
+export default function BusinessPages({ full = false }: { full?: boolean }) {
+  const Title = full ? 'h1' : 'h2'
+  const story = full ? editorial : editorial.slice(0, 1)
   return (
     <section id="career" style={{ borderBottom: '2px solid var(--fg)' }}>
 
@@ -69,6 +73,7 @@ export default function BusinessPages() {
             Annual Report · FY 2019–Present
           </div>
 
+          {full && (<>
           {/* Filing metadata */}
           <div style={{ border: '1px solid rgba(14,14,12,0.2)', padding: '10px 12px', marginBottom: '20px' }}>
             {filingMeta.map(([k, v]) => (
@@ -78,6 +83,7 @@ export default function BusinessPages() {
               </div>
             ))}
           </div>
+          </>)}
 
           {/* By the Numbers */}
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '4px' }}>
@@ -110,10 +116,10 @@ export default function BusinessPages() {
         {/* CENTER — Headline + timeline + pull quote */}
         <div style={{ borderRight: '1px solid rgba(14,14,12,0.2)', padding: '28px 32px' }}>
 
-          <h2 style={{ fontFamily: '"Bodoni Moda", serif', fontSize: 'clamp(32px, 6vw, 60px)', fontWeight: 900, lineHeight: 1.0, letterSpacing: '-0.02em', color: 'var(--fg)', margin: '0 0 6px' }}>
+          <Title style={{ fontFamily: '"Bodoni Moda", serif', fontSize: 'clamp(32px, 6vw, 60px)', fontWeight: 900, lineHeight: 1.0, letterSpacing: '-0.02em', color: 'var(--fg)', margin: '0 0 6px' }}>
             <span style={{ color: 'var(--accent)' }}>7 years</span><br />
             &amp; counting.
-          </h2>
+          </Title>
 
           <div style={{ fontFamily: serif, fontSize: 'clamp(14px, 2.5vw, 19px)', fontStyle: 'italic', lineHeight: 1.45, color: 'var(--fg)', marginBottom: '20px' }}>
             One company. Three titles. Infinite fires.
@@ -144,13 +150,15 @@ export default function BusinessPages() {
                         <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em' }}>{item.date}</div>
                       </div>
                     </div>
-                    <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: 0 }}>{item.body}</p>
+                    {(full || i === 0) && <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: 0 }}>{item.body}</p>}
                   </div>
                 </div>
                 {i < timeline.length - 1 && <div style={{ height: '1px', background: 'rgba(14,14,12,0.12)', margin: '16px 0 16px 36px' }} />}
               </div>
             ))}
           </div>
+
+          {!full && <div style={{ marginTop: '12px' }}><ContinuedLink href="/career">The full career story</ContinuedLink></div>}
 
           {/* Pull quote */}
           <blockquote style={{ margin: '28px 0 0', padding: '16px 20px', borderTop: '2px solid var(--accent)', borderBottom: '1px solid rgba(193,39,45,0.15)', background: 'rgba(193,39,45,0.04)' }}>
@@ -170,8 +178,8 @@ export default function BusinessPages() {
           </div>
 
           {/* Editorial paragraphs — justified, drop-cap on first */}
-          {editorial.map((para, i) => (
-            <p key={i} style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', margin: i < editorial.length - 1 ? '0 0 14px' : '0 0 24px' }}>
+          {story.map((para, i) => (
+            <p key={i} style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', margin: i < story.length - 1 ? '0 0 14px' : '0 0 24px' }}>
               {i === 0 ? (
                 <>
                   <span style={{ fontFamily: '"Bodoni Moda", serif', fontSize: '54px', fontWeight: 900, lineHeight: 0.78, float: 'left', marginRight: '7px', marginTop: '5px', color: 'var(--fg)' }}>{para[0]}</span>
@@ -182,7 +190,7 @@ export default function BusinessPages() {
           ))}
 
           {/* Photo fills remaining height */}
-          <div style={{ flex: 1, minHeight: '500px', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
+          <div style={{ flex: 1, minHeight: full ? '500px' : '300px', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
             <Image
               src="/pr-business-still.webp"
               alt="Prasanna Rajendran, Chennai"

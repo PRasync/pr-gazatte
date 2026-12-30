@@ -363,6 +363,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     tiltMax: 46,
     pullMax: 260,
     tiltF: 0,
+    motion: 0,
     tilt: 0,
     calm: false,
     still: reduced.matches,
@@ -389,7 +390,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
   hud.innerHTML = `
     <div class="fly-hud-row">
       <span class="fly-hud-brand">The PR Gazette · Flyover Edition</span>
-      <span class="fly-hud-depth" aria-live="off"><b>P.1 ·</b> <i>Front page</i></span>
+      <span class="fly-hud-depth" aria-live="off"><b>P.1</b> <i>Front page</i></span>
     </div>
     <div class="fly-hud-row fly-hud-btns">
       <button type="button" data-act="3d" aria-pressed="true">3D on</button>
@@ -422,7 +423,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     state.tiltMax = state.calm ? 26 : 30
     state.pullMax = state.calm ? 110 : 140
     state.P = Math.max(state.calm ? 700 : 1000, state.vh * (state.calm ? 1.1 : 1.6))
-    const W = state.calm ? Math.round(state.vw * 0.86) : Math.round(Math.min(1320, Math.max(1000, state.vw * 0.74)))
+    const W = state.calm ? Math.round(state.vw * 0.94) : Math.round(Math.min(1320, Math.max(1000, state.vw * 0.74)))
     root.style.setProperty('--fly-w', W + 'px')
     stage.style.perspective = state.P + 'px'
     state.W = W
@@ -848,10 +849,12 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     // Speed adds lean and a little roll; the camera drifts side to side as it flies
     const v = state.vel
     const lean = clamp(v * 0.0035, -5, 7)
-    state.tilt = (state.tiltMax + lean) * f
-    const pull = (state.pullMax + Math.min(160, Math.abs(v) * 0.08)) * f
-    const roll = (Math.sin(s / 2600) * (state.calm ? 1 : 2.2) + clamp(v * 0.0007, -1.4, 1.4)) * f
-    const dx = Math.sin(s / 3400 + 0.6) * W * (state.calm ? 0.04 : 0.035) * f
+    // Phones: the paper lies flat at full size while you read, and leans back only while you scroll
+    const m = state.calm ? state.motion : 1
+    state.tilt = (state.tiltMax + lean) * f * m
+    const pull = (state.pullMax + Math.min(160, Math.abs(v) * 0.08)) * f * m
+    const roll = (Math.sin(s / 2600) * (state.calm ? 1 : 2.2) + clamp(v * 0.0007, -1.4, 1.4)) * f * m
+    const dx = Math.sin(s / 3400 + 0.6) * W * (state.calm ? 0.04 : 0.035) * f * m
     const R = vh / 2
     return { tilt: state.tilt, pull, roll, dx, R, W }
   }
@@ -1144,7 +1147,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       sectionT = setTimeout(() => onEvent('flyover_section', { section: name }, `flyover_section:${name}`), SECTION_DWELL)
       // Page number and name, like a running head. The colophon has no page number.
       const total = state.sections.filter((x) => /P\.\d+/.test(x.kicker)).length
-      hudDepth.textContent = /P\.\d+/.test(sec.kicker) ? `P.${sec.page} / ${total} ·` : ''
+      hudDepth.textContent = /P\.\d+/.test(sec.kicker) ? `P.${sec.page} / ${total}` : ''
       hudSection.textContent = sec.title || sec.kicker || 'Front page'
       root.style.setProperty('--chapter', sec.accent)
       const [r, gg, b] = hexToRgb(sec.accent.startsWith('#') ? sec.accent : SEPIA)
@@ -1164,6 +1167,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     state.s = lerp(state.s, state.target, k)
     if (Math.abs(state.s - state.target) < 0.05) state.s = state.target
     state.vel = lerp(state.vel, (state.s - prev) / Math.max(dt, 1e-3), 0.12)
+    state.motion = lerp(state.motion, smooth(Math.abs(state.vel) / 900), 1 - Math.exp(-dt * 5))
     const g = geometry()
     applyCss(g)
     updateSection()

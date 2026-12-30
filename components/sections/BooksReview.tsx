@@ -2,7 +2,9 @@
 
 import { useState, useRef } from 'react'
 import NpImage from '@/components/NpImage'
+import { ContinuedLink } from '@/components/InsidePage'
 import SectionFiller from '@/components/SectionFiller'
+import Shelf from '@/components/visuals/Shelf'
 
 const condensed = '"Barlow Condensed", sans-serif'
 const serif = '"Source Serif 4", serif'
@@ -262,7 +264,9 @@ function BookTableCol({ books, hoveredId, onHover }: {
   )
 }
 
-export default function BooksReview() {
+// The front page shows what is being read now; /books shows the whole shelf (`full`).
+export default function BooksReview({ full = false }: { full?: boolean }) {
+  const Title = full ? 'h1' : 'h2'
   const [hoveredId, setHoveredId] = useState<number | null>(null)
 
   return (
@@ -313,7 +317,7 @@ export default function BooksReview() {
         }
         @media (max-width: 960px) {
           .br-outer { grid-template-columns: 1fr !important; }
-          .br-photo-right { display: block !important; position: relative !important; width: 100% !important; height: 550px !important; min-height: 550px !important; }
+          .br-photo-right { display: block !important; position: relative !important; width: 100% !important; height: 360px !important; min-height: 360px !important; }
           .br-left-col { border-right: none !important; border-bottom: 1px solid var(--rule) !important; }
           .br-writing-row { grid-template-columns: 1fr 1fr !important; }
           .br-table-grid { grid-template-columns: 1fr 1fr !important; }
@@ -351,7 +355,7 @@ export default function BooksReview() {
         <div className="br-left-col" style={{ borderRight: '1px solid rgba(14,14,12,0.2)' }}>
 
           {/* ── Headline + deck ── */}
-          <h2 style={{
+          <Title style={{
             fontFamily: display,
             fontSize: 'clamp(30px, 4.5vw, 52px)',
             fontWeight: 900,
@@ -362,7 +366,7 @@ export default function BooksReview() {
           }}>
             The Bookshelf<br />
             <span style={{ color: 'var(--accent)' }}>Speaks First.</span>
-          </h2>
+          </Title>
           <p style={{
             fontFamily: serif,
             fontSize: '13px',
@@ -377,6 +381,7 @@ export default function BooksReview() {
             Ask him anything. His answers trace back to a book he finished, one he&apos;s halfway through, or one he keeps meaning to start. The shelf is a map. This is the legend.
           </p>
 
+          {full && (<>
           {/* ── Writing row: 2 editorial cols ── */}
           <div
             className="br-writing-row"
@@ -442,6 +447,20 @@ export default function BooksReview() {
               </p>
             </div>
           </div>
+          </>)}
+          {!full && (<>
+            <p className="drop-cap" style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 14px' }}>
+              He does not read on schedule. He reads the way some people think — in bursts, in margins, in the ten minutes before a meeting where a decent idea might still show up.
+            </p>
+            <div style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px' }}>On the nightstand</div>
+            <div className="shelf-now">
+              {booksData.filter(b => b.status === 'currently-reading').map(book => (
+                <BookRow key={book.id} book={book} hoveredId={hoveredId} onHover={setHoveredId} />
+              ))}
+            </div>
+            <Shelf books={booksData} />
+            <ContinuedLink href="/books">All {booksData.length} books on the shelf</ContinuedLink>
+          </>)}
 
         </div>
 
@@ -495,6 +514,7 @@ export default function BooksReview() {
 
       </div>
 
+      {full && (<>
       {/* ── Full-width: divider + 3-col book table ── */}
       <div className="br-table-container">
 
@@ -533,6 +553,7 @@ export default function BooksReview() {
           </div>
 
       </div>
+      </>)}
       <SectionFiller watermark="BOOKS" footnote="Vol. PR · No. 1 · Books · Chennai" page="7" accent="#EC008C" />
 
     </section>

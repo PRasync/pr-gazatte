@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { getMonthYear } from '@/utils/date'
+import { ContinuedLink } from '@/components/InsidePage'
 import SectionFiller from '@/components/SectionFiller'
+import MarketMap, { CuriosityDial } from '@/components/visuals/MarketMap'
 import { stocks as initialStocks, indices } from '@/content/skills.mdx'
 
 /* ── helpers ─────────────────────────────────────────────────── */
@@ -133,7 +135,7 @@ function StockTable({ items, label, flashMap }: { items: Stock[]; label: string;
                 </td>
                 <td style={{ padding: '6px 8px', color: sectorColors[s.sector] || 'var(--sepia)', fontSize: 'clamp(11px, 2.2vw, 12px)', whiteSpace: 'nowrap' }}>{s.sector}</td>
                 <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: 'var(--fg)', fontSize: '11px', fontVariantNumeric: 'tabular-nums' }}>₹{fmt(s.ltp)}</td>
-                <td style={{ padding: '6px 8px', textAlign: 'right', color: changeColor, fontWeight: 700 }}>
+                <td style={{ padding: '6px 8px', textAlign: 'right', color: changeColor, fontWeight: 700, whiteSpace: 'nowrap' }}>
                   {isPositive ? '▲' : '▼'} {Math.abs(s.pctChg).toFixed(2)}%
                 </td>
               </tr>
@@ -147,7 +149,9 @@ function StockTable({ items, label, flashMap }: { items: Stock[]; label: string;
 
 /* ── Main Component ──────────────────────────────────────────── */
 
-export default function TechDesk() {
+// The front page draws every skill as a market map; /stack has the full price tables (`full`).
+export default function TechDesk({ full = false }: { full?: boolean }) {
+  const Title = full ? 'h1' : 'h2'
   const [stocks, setStocks] = useState(initialStocks)
   const [flashMap, setFlashMap] = useState<Record<string, 'up' | 'down'>>({})
 
@@ -178,7 +182,7 @@ export default function TechDesk() {
 
   const tickerItems = [...stocks, ...stocks]
   const half = Math.ceil(stocks.length / 2)
-  const topGainers = [...stocks].sort((a, b) => b.pctChg - a.pctChg).slice(0, 5)
+  const topGainers = [...stocks].sort((a, b) => b.pctChg - a.pctChg).slice(0, full ? 5 : 9)
   const ipos = stocks.filter(s => s.level === 'Learning')
 
   return (
@@ -189,6 +193,9 @@ export default function TechDesk() {
         @keyframes prFlashRed   { 0%, 15% { background-color: rgba(193,39,45,0.22); } 100% { background-color: transparent; } }
         .stock-row:hover { background: var(--rule-subtle) !important; }
         
+        @media (max-width: 639px) {
+          #tech th:nth-child(2), #tech td:nth-child(2) { display: none; }
+        }
         @media (max-width: 1023px) {
           .tech-desk-grid {
             grid-template-columns: 1fr !important;
@@ -241,9 +248,9 @@ export default function TechDesk() {
         {/* ════ LEFT — Analyst's Note + Trading Guide ════ */}
         <div className="section-padding-x section-padding-y" style={{ borderRight: '1px solid rgba(14,14,12,0.2)' }}>
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '14px' }}>Markets Summary</div>
-          <h2 style={{ fontFamily: display, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 900, lineHeight: 1.05, color: 'var(--fg)', margin: '0 0 12px' }}>
+          <Title style={{ fontFamily: display, fontSize: 'clamp(32px, 5vw, 48px)', fontWeight: 900, lineHeight: 1.05, color: 'var(--fg)', margin: '0 0 12px' }}>
             The <span style={{ color: 'var(--accent)' }}>Stack</span><br />Report.
-          </h2>
+          </Title>
           <p style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 24px'}}>
             React hit a new high this quarter, .NET Core & Microservices holds steady in enterprise. Golang opened a learning position.
           </p>
@@ -256,13 +263,15 @@ export default function TechDesk() {
           <div className="hide-mobile" style={{ border: '1px solid var(--fg)', padding: '12px 14px', background: 'rgba(14,14,12,0.03)' }}>
             <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '8px' }}>Trading Guide</div>
             {[
-              { sym: '▲', label: 'Blue Chip — Expert, production-proven', color: '#2a7a3b' },
-              { sym: '◆', label: 'Large Cap — Advanced, battle-tested', color: 'var(--fg)' },
-              { sym: '●', label: 'Mid Cap — Intermediate, shipped code', color: 'var(--fg)' },
-              { sym: '★', label: 'IPO — Learning, active new position', color: 'var(--accent)' },
-            ].map(({ sym, label, color }) => (
+              { sym: '▲', label: 'Blue Chip — Expert, production-proven', color: '#2a7a3b', swatch: 'expert' },
+              { sym: '◆', label: 'Large Cap — Advanced, battle-tested', color: 'var(--fg)', swatch: '' },
+              { sym: '●', label: 'Mid Cap — Intermediate, shipped code', color: 'var(--fg)', swatch: 'intermediate' },
+              { sym: '★', label: 'IPO — Learning, active new position', color: 'var(--accent)', swatch: 'learning' },
+            ].filter(({ swatch }) => full || swatch).map(({ sym, label, color, swatch }) => (
               <div key={sym} style={{ display: 'flex', gap: '8px', marginBottom: '5px', alignItems: 'center' }}>
-                <span style={{ color, fontFamily: condensed, fontSize: '12px', fontWeight: 700, width: '14px', textAlign: 'center' }}>{sym}</span>
+                {full
+                  ? <span style={{ color, fontFamily: condensed, fontSize: '12px', fontWeight: 700, width: '14px', textAlign: 'center' }}>{sym}</span>
+                  : <span className={`mm-swatch mm-${swatch}`} aria-hidden="true" />}
                 <span style={{ fontFamily: serif, fontSize: '11px', color: 'var(--fg)' }}>{label}</span>
               </div>
             ))}
@@ -275,7 +284,7 @@ export default function TechDesk() {
 
           {/* Index cards — 4 across desktop, 2 across mobile */}
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px' }}>Market Indices</div>
-          <div className="tech-indices-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1px', background: 'rgba(14,14,12,0.12)', border: '1px solid rgba(14,14,12,0.12)', marginBottom: '20px' }}>
+          <div className="tech-indices-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', background: 'rgba(14,14,12,0.12)', border: '1px solid rgba(14,14,12,0.12)', marginBottom: '20px' }}>
             {indices.map(idx => (
               <div key={idx.name} style={{ background: 'var(--bg)', padding: '12px 14px' }}>
                 <div style={{ fontFamily: condensed, fontSize: 'clamp(11px, 2.2vw, 12px)', color: 'var(--accent)', letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: '6px' }}>{idx.name}</div>
@@ -291,10 +300,14 @@ export default function TechDesk() {
           </div>
 
           {/* Side-by-side stock tables → stack on mobile */}
-          <div className="tech-tables-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-            <StockTable items={stocks.slice(0, half)} label="Blue Chips &amp; Large Caps" flashMap={flashMap} />
-            <StockTable items={stocks.slice(half)} label="Mid Caps &amp; New Listings" flashMap={flashMap} />
-          </div>
+          {full ? (
+            <div className="tech-tables-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              <StockTable items={stocks.slice(0, half)} label="Blue Chips & Large Caps" flashMap={flashMap} />
+              <StockTable items={stocks.slice(half)} label="Mid Caps & New Listings" flashMap={flashMap} />
+            </div>
+          ) : (
+            <MarketMap stocks={stocks} colors={sectorColors} />
+          )}
 
           {/* Sector Breakdown */}
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px', marginTop: '20px' }}>Sector Breakdown</div>
@@ -303,15 +316,16 @@ export default function TechDesk() {
           {/* Footer row */}
           <div style={{ marginTop: '14px' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(12px, 2.5vw, 13px)', fontStyle: 'italic', color: 'var(--sepia)', margin: 0, letterSpacing: '.01em', lineHeight: 1.65 }}>
-              The higher the price, the deeper the knowledge.
+              {full ? 'The higher the price' : 'The bigger the box'}, the deeper the knowledge.
             </p>
+            {!full && <ContinuedLink href="/stack">All {stocks.length} skills</ContinuedLink>}
           </div>
         </div>
 
         {/* ════ RIGHT — Movers, IPOs, Sector ════ */}
         <div className="section-padding-x section-padding-y">
           <div className="tech-right-mobile">
-            <div>
+            <div className="gainers">
               <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px' }}>Top Gainers</div>
               {topGainers.map((s, i) => (
                 <div key={s.sym} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 0', borderBottom: i < topGainers.length - 1 ? '1px solid rgba(14,14,12,0.06)' : 'none' }}>
@@ -324,6 +338,7 @@ export default function TechDesk() {
               ))}
             </div>
 
+          {full && (<>
             <div>
               <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px' }}>New Listings · IPO</div>
               {ipos.map(s => (
@@ -336,15 +351,20 @@ export default function TechDesk() {
                 </div>
               ))}
             </div>
+          </>)}
           </div>
 
           <div style={{ marginTop: '16px', fontFamily: condensed, fontSize: 'clamp(11px, 2.2vw, 12px)', color: 'var(--sepia)', letterSpacing: '.05em' }}>Source: PR Stack Exchange · {getMonthYear()}</div>
 
+          <CuriosityDial />
+
+          {full && (<>
           <div className="hide-mobile" style={{ marginTop: '12px', border: '1px solid rgba(14,14,12,0.15)', padding: '10px 12px', background: 'rgba(14,14,12,0.02)' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(11px, 2.2vw, 12px)', color: 'var(--sepia)', lineHeight: 1.65, letterSpacing: 0, textAlign: 'justify', margin: 0 }}>
               PR Stack Exchange operates 24/7. All prices are fictional and reflect proficiency, not financial advice. Past performance in production is indicative of future results.
             </p>
           </div>
+          </>)}
         </div>
       </div>
       <SectionFiller watermark="TECH" footnote="Vol. PR · No. 1 · Tech Desk · Chennai" page="3" accent="#EC008C" />

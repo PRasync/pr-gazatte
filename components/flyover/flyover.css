@@ -14,13 +14,13 @@
 }
 
 @media (max-width: 759.98px) {
-  .fly { --fly-w: 86vw; }
+  .fly { --fly-w: 94vw; }
 }
 /* The engine rounds W to whole pixels; match it where CSS round() exists */
 @supports (width: round(1px, 1px)) {
   .fly { --fly-w: clamp(1000px, round(74vw, 1px), 1320px); }
   @media (max-width: 759.98px) {
-    .fly { --fly-w: round(86vw, 1px); }
+    .fly { --fly-w: round(94vw, 1px); }
   }
 }
 
@@ -339,6 +339,8 @@
 
   .fly-title-lift { transform: translateZ(calc(1px + var(--lift, 0) * 80px)) rotateX(calc(var(--tilt) * -0.82 * var(--lift, 0))); }
   .fly-ruler-num, .fly-ruler-sec { max-width: 120px; font-size: 10px; }
+  /* Strings pass behind the paper, so they never cross the text */
+  .fly-wires { z-index: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

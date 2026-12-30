@@ -1,6 +1,6 @@
 # The PR Gazette — Prasanna Rajendran
 
-> Personal portfolio of Prasanna Rajendran, a Chennai-based software engineer and project manager with 7+ years in FinTech. The site is laid out as a vintage newspaper: one main page, plus a page for each larger project.
+> Personal portfolio of Prasanna Rajendran, a Chennai-based software engineer and project manager with 7+ years in FinTech. The site is laid out as a vintage newspaper: one main page, with fuller pages behind it.
 
 Current role: Project Manager, Development. Earlier roles: Software Engineer, Senior Software Engineer, Assistant Project Manager, Deputy Project Manager.
 
@@ -14,6 +14,10 @@ Focus areas: software engineering, project management, FinTech, TypeScript, .NET
 - [Lab](https://prasannar.com/#lab): side projects and self-hosted services
 - [Photos](https://prasannar.com/#photos), [Books](https://prasannar.com/#books), [Travel](https://prasannar.com/#travel), [Hobbies](https://prasannar.com/#hobbies)
 - [Contact](https://prasannar.com/#contact)
+
+## Full pages
+
+- [Career](https://prasannar.com/career), [Tech stack](https://prasannar.com/stack), [Books](https://prasannar.com/books), [Travel](https://prasannar.com/travel), [Hobbies](https://prasannar.com/hobbies)
 
 ## Projects
 

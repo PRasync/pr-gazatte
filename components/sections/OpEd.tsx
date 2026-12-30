@@ -1,17 +1,8 @@
 import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
+import Crossword from '@/components/visuals/Crossword'
 import { getFormattedShortDate } from '@/utils/date'
 import Image from 'next/image'
-
-const tags = ['Career', 'Technology', 'Identity', 'First Person']
-const coverage = [
-  '→ Seven plus years of FinTech engineering',
-  '→ Team leadership & project delivery',
-  '→ Self-hosted infrastructure projects',
-  '→ Photography across 9 countries',
-  '→ A bookshelf that keeps growing',
-  '→ Curiosities, collected obsessively',
-]
 
 export default function OpEd() {
   return (
@@ -29,8 +20,8 @@ export default function OpEd() {
           </div>
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', letterSpacing: '.1em', textTransform: 'uppercase', marginTop: '6px' }}>Editor-in-Chief</div>
           
-          {/* Portrait - responsive height */}
-          <div style={{ marginTop: '20px', height: 'clamp(300px, 50vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
+          {/* Portrait. Phones skip it: the front page portrait is just above */}
+          <div className="hide-mobile" style={{ marginTop: '20px', height: 'clamp(300px, 50vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
             <Image src="/pr-oped-still.webp" alt="Prasanna Rajendran, Chennai" fill sizes="(max-width: 1023px) 100vw, 25vw" style={{ objectFit: 'cover', filter: 'grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85)' }} />
           </div>
         </div>
@@ -78,19 +69,8 @@ export default function OpEd() {
           </p>
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--sepia)' }}>P.R.</div>
           
-          <div className="hide-mobile" style={{ marginTop: '24px', border: '1px solid rgba(14,14,12,0.2)', padding: '14px', background: 'rgba(184,167,146,0.08)' }}>
-            <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '8px' }}>Filed under</div>
-            {tags.map(tag => (
-              <div key={tag} style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(11px, 2.2vw, 12px)', color: 'var(--fg)', borderBottom: '1px dotted rgba(14,14,12,0.15)', padding: '4px 0' }}>{tag}</div>
-            ))}
-          </div>
+          <Crossword />
           
-          <div className="hide-mobile" style={{ marginTop: '28px', borderTop: '1px solid rgba(14,14,12,0.15)', paddingTop: '16px' }}>
-            <div style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(12px, 2.5vw, 13px)', fontWeight: 700, color: 'var(--fg)', marginBottom: '10px', letterSpacing: '.02em' }}>What This Paper Covers</div>
-            {coverage.map((item, i) => (
-              <div key={i} style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(11px, 2.2vw, 12px)', lineHeight: 1.55, color: 'var(--fg)', padding: '4px 0', borderBottom: '1px dotted rgba(14,14,12,0.1)' }}>{item}</div>
-            ))}
-          </div>
         </div>
       </div>
       <SectionFiller watermark="OP · ED" footnote="Vol. PR · No. 1 · Op-Ed · Chennai" page="2" accent="#00AFEC" />

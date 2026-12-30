@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
+import ServerRack from '@/components/visuals/ServerRack'
 import { projects, services, stack } from '@/content/lab.mdx'
 
 const condensed = '"Barlow Condensed", sans-serif'
@@ -28,9 +29,7 @@ const moreLink = {
 
 // The front page shows the first few of each list in content/lab.mdx, so order matters there. /lab shows all of them (`full`).
 export default function LabReport({ full = false }: { full?: boolean }) {
-  const shownProjects = full ? projects : projects.slice(0, 4)
-  const shownServices = full ? services : services.slice(0, 5)
-  const shownStack = full ? stack : stack.slice(0, 5)
+  const shownProjects = full ? projects : projects.slice(0, 3)
   const Title = full ? 'h1' : 'h2'
 
   return (
@@ -120,11 +119,11 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           )}
 
           {/* Pull quote */}
-          <blockquote style={{ margin: '24px 0 0', padding: '0' }}>
+          {full && <blockquote style={{ margin: '24px 0 0', padding: '0' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(15px, 2vw, 19px)', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.4, color: 'var(--accent)', margin: 0 }}>
               &ldquo;The best side projects are the ones that solve your own problem so well, you forget you built them.&rdquo;
             </p>
-          </blockquote>
+          </blockquote>}
         </div>
 
         {/* ═══ RIGHT — Infrastructure ═══ */}
@@ -140,13 +139,16 @@ export default function LabReport({ full = false }: { full?: boolean }) {
             OCI Singapore · ARM · 4 cores · 24GB RAM · Ubuntu 22.04 · Running since day one.
           </p>
 
+          <ServerRack services={services} />
+
+          {full && (<>
           {/* Services on duty */}
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--fg)', textTransform: 'uppercase', letterSpacing: '.15em', marginBottom: '16px' }}>
             Services on Duty
           </div>
 
-          {shownServices.map((s, i) => (
-            <div key={s.name} style={{ borderBottom: i < shownServices.length - 1 ? '1px solid rgba(14,14,12,0.1)' : 'none', padding: '12px 0' }}>
+          {services.map((s, i) => (
+            <div key={s.name} style={{ borderBottom: i < services.length - 1 ? '1px solid rgba(14,14,12,0.1)' : 'none', padding: '12px 0' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                 <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block', flexShrink: 0 }} />
                 <span style={{ fontFamily: condensed, fontSize: '13px', fontWeight: 700, color: 'var(--fg)' }}>{s.name}</span>
@@ -164,13 +166,14 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginTop: '24px', marginBottom: '12px' }}>
             Stack at a Glance
           </div>
-          {shownStack.map(([k, v]) => (
+          {stack.map(([k, v]) => (
             <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', borderBottom: '1px dotted rgba(14,14,12,0.15)', padding: '6px 0' }}>
               <span style={{ fontFamily: condensed, fontSize: '11px', color: 'var(--fg)' }}>{k}</span>
               <span style={{ fontFamily: condensed, fontSize: '11px', color: 'var(--fg)', textAlign: 'right' }}>{v}</span>
             </div>
           ))}
 
+          </>)}
           {/* Infrastructure pull quote */}
           <blockquote style={{ margin: '24px 0 0', padding: '16px 20px', borderTop: '2px solid var(--accent)', borderBottom: '1px solid rgba(193,39,45,0.15)', background: 'rgba(193,39,45,0.04)' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(14px, 1.6vw, 17px)', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.4, color: 'var(--fg)', margin: 0 }}>
@@ -178,10 +181,12 @@ export default function LabReport({ full = false }: { full?: boolean }) {
             </p>
           </blockquote>
 
+          {full && (<>
           {/* Backup note */}
           <p style={{ fontFamily: serif, fontSize: '12px', fontStyle: 'italic', lineHeight: 1.65, color: 'var(--sepia)', margin: '16px 0 0' }}>
             Fully portable. Restore anywhere with tar + docker compose up. Each service independently restorable from OCI backup. Zero third-party data exposure, because that was the whole point.
           </p>
+          </>)}
         </div>
       </div>
       <SectionFiller watermark="LAB" footnote="Vol. PR · No. 1 · Lab Report · Chennai" page="5" accent="var(--fg)" />

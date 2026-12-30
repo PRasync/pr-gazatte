@@ -171,7 +171,7 @@ export default function Masthead() {
             Prasanna Rajendran (PR) · Prasanna R
           </p>
           <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.65, color: 'var(--fg)', margin: 0 }}>
-            Prasanna Rajendran has spent the better part of a decade inside the circuitry of non-banking finance (first writing code, then shaping the systems around it, and eventually taking responsibility for what happens when those systems meet the real world). 
+            Software engineer and project manager in Chennai.
           </p>
           {/* Portrait */}
           <div style={{ marginTop: '20px', height: 'clamp(280px, 40vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>

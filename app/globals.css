@@ -858,3 +858,16 @@ html[data-splash]::before {
     min-height: 220px;
   }
 }
+/* ── Phone reading ────────────────────────────────────────────────
+   Print sizes are too small on a phone, so lift them here.
+   ponytail: matches the inline styles the sections use; move to size classes if those go away. */
+@media (max-width: 759px) {
+  main :is([style*='font-size:7px'], [style*='font-size: 7px'], [style*='font-size:8px'], [style*='font-size: 8px'], [style*='font-size:8.5px'], [style*='font-size: 8.5px'], [style*='font-size:9px'], [style*='font-size: 9px'], [style*='font-size:10px'], [style*='font-size: 10px'], [style*='clamp(7px'], [style*='clamp(8px'], [style*='clamp(9px'], [style*='clamp(10px'], .tv-dot-label, .tv-dot-year, .tv-planned-badge, .br-stamp, .sf-footnote, .sf-page) {
+    font-size: 12px !important;
+  }
+  main :is([style*='font-size:11px'], [style*='font-size: 11px'], [style*='font-size:12px'], [style*='font-size: 12px'], [style*='clamp(11px']) { font-size: 13px !important; }
+  main :is([style*='font-size:13px'], [style*='font-size: 13px'], [style*='clamp(12px']) { font-size: 16px !important; line-height: 1.55 !important; }
+  /* Sepia is too pale for text */
+  main :is([style*='color:var(--sepia)'], [style*='color: var(--sepia)']) { color: color-mix(in srgb, var(--fg) 72%, var(--bg)) !important; }
+  main p { text-align: left !important; }
+}

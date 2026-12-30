@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import Image from 'next/image'
 import SectionFlag from '@/components/SectionFlag'
+import { PostageStamp } from '@/components/visuals/Engravings'
 import SectionFiller from '@/components/SectionFiller'
 import { track } from '@/lib/analytics'
 
@@ -267,9 +268,6 @@ export default function Classifieds() {
               <p style={{ fontFamily: serif, fontSize: 'clamp(13px, 2.5vw, 13.5px)', lineHeight: 1.7, fontStyle: 'italic', color: 'var(--fg)', margin: '0 0 10px' }}>
                 &ldquo;Prasanna Rajendran does not have a dramatic origin story. No garage startup, no dropout mythology. Just a man in Chennai who got very good at one thing, then quietly got good at several others.&rdquo;
               </p>
-              <p style={{ fontFamily: serif, fontSize: 'clamp(13px, 2.5vw, 13.5px)', lineHeight: 1.7, fontStyle: 'italic', color: 'var(--fg)', margin: 0 }}>
-                &ldquo;The code still compiles. The curiosity never shipped a bug.&rdquo;
-              </p>
               <div style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.12em', marginTop: '10px' }}>The Editor</div>
             </blockquote>
             <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -278,6 +276,7 @@ export default function Classifieds() {
                 ON ASSIGNMENT &nbsp;·&nbsp; <span style={{ color: 'var(--sepia)', fontWeight: 400 }}>Open to distinguished opportunities</span>
               </div>
             </div>
+            <PostageStamp />
           </div>
 
           {/* Col 2 — How to Reach + Field Report */}

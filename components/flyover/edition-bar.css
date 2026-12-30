@@ -20,6 +20,7 @@
 .fly-hud-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .fly-hud-brand { font: 700 11px/1 var(--font-condensed, 'Barlow Condensed'), sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
 .fly-hud-depth i { font-style: normal; color: var(--chapter, #c1272d); }
+.fly-hud-depth i::before { content: '· '; }
 .fly-hud button,
 .fly-hud a {
   min-height: 26px;
@@ -40,5 +41,8 @@
 
 @media (max-width: 759px) {
   .fly-hud { left: 8px; bottom: 8px; padding: 5px 6px; }
-  .fly-hud-brand { display: none; }
+  /* One slim row: the page number and the way to the flat edition */
+  .fly-hud-brand, .fly-hud-depth i, .fly-hud [data-act='3d'] { display: none; }
+  .fly-hud { flex-direction: row; align-items: center; gap: 8px; }
+  .fly-hud a { min-height: 32px; }
 }

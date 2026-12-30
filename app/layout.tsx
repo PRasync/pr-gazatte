@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
+import { SHARE_IMAGE } from '@/components/InsidePage'
 import EngagementTracker from '@/components/EngagementTracker'
 import Script from 'next/script'
 import localFont from 'next/font/local'
 import './globals.css'
+import './visuals.css'
 
 // Fonts ship with the repo (latin subset, woff2) so builds never download from Google Fonts
 const bodoni = localFont({
@@ -68,12 +70,7 @@ export const metadata: Metadata = {
     description:
       'Prasanna Rajendran — Chennai-based software engineer and project manager with 7+ years in FinTech. The PR Gazette is his personal portfolio.',
     images: [
-      {
-        url: '/pr-masthead-still-profes.webp',
-        width: 1200,
-        height: 630,
-        alt: 'Prasanna Rajendran — The PR Gazette',
-      },
+      SHARE_IMAGE,
     ],
   },
   twitter: {
@@ -81,7 +78,7 @@ export const metadata: Metadata = {
     title: 'The PR Gazette — Prasanna Rajendran',
     description:
       'Prasanna Rajendran — Chennai-based software engineer and project manager with 7+ years in FinTech.',
-    images: ['/pr-masthead-still-profes.webp'],
+    images: [SHARE_IMAGE],
   },
   alternates: {
     canonical: SITE_URL,

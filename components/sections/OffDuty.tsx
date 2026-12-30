@@ -1,7 +1,11 @@
 import { columns } from '@/content/hobbies.mdx'
+import { ContinuedLink } from '@/components/InsidePage'
 import SectionFiller from '@/components/SectionFiller'
+import { HobbyArt } from '@/components/visuals/Engravings'
 
-export default function OffDuty() {
+// The front page shows the first sentence of each hobby; /hobbies shows the rest (`full`).
+export default function OffDuty({ full = false }: { full?: boolean }) {
+  const Title = full ? 'h1' : 'h2'
   return (
     <section id="hobbies" style={{ borderBottom: '2px solid var(--fg)' }}>
       <style>{`
@@ -39,9 +43,9 @@ export default function OffDuty() {
 
       <div className="od-inner">
         <div className="od-headline" style={{ borderBottom: '2px solid var(--fg)', paddingBottom: '12px', marginBottom: '24px' }}>
-          <h2 style={{ fontFamily: '"Bodoni Moda", serif', fontSize: 'clamp(26px, 3.5vw, 48px)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.02em', color: 'var(--fg)', margin: 0 }}>
+          <Title style={{ fontFamily: '"Bodoni Moda", serif', fontSize: 'clamp(26px, 3.5vw, 48px)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.02em', color: 'var(--fg)', margin: 0 }}>
             The <span style={{ color: 'var(--accent)' }}>Hobbies</span> Column.
-          </h2>
+          </Title>
           <div style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', fontStyle: 'italic', color: 'var(--sepia)' }}>
             A person is more than their job title.
           </div>
@@ -57,17 +61,22 @@ export default function OffDuty() {
                     <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.12em' }}>Documented Obsession</div>
                   </div>
 
+                  <div className="od-body">
+                  <HobbyArt slug={col.slug} />
+                  <div>
+                  <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.65, color: 'var(--fg)', margin: '0 0 10px' }}>{full ? col.body : col.body.slice(0, col.body.indexOf('. ') + 1)}</p>
 
-                  <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.65, color: 'var(--fg)', margin: '0 0 10px' }}>{col.body}</p>
-
-                  {col.note && (
+                  {full && col.note && (
                     <div className="od-col-note" style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--sepia)', fontStyle: 'italic', borderTop: '1px dotted rgba(14,14,12,0.2)', paddingTop: '8px', marginTop: '8px' }}>{col.note}</div>
                   )}
+                  </div>
+                  </div>
                 </div>
               ))}
             </div>
           ))}
         </div>
+        {!full && <ContinuedLink href="/hobbies">The full cabinet</ContinuedLink>}
       </div>
       <SectionFiller watermark="HOBBIES" footnote="Vol. PR · No. 1 · Off-Duty · Chennai" page="9" accent="var(--fg)" />
 

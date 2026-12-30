@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { SHARE_IMAGE } from '@/components/InsidePage'
 import { projects } from '@/content/lab.mdx'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://prasannar.com'
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!page) return {}
   const title = `${page.title} by Prasanna Rajendran`
   const description = page.description
-  const images = ['/pr-masthead-still-profes.webp']
+  const images = [SHARE_IMAGE]
   return {
     title,
     description,

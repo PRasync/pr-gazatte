@@ -2,14 +2,18 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import NpImage from '@/components/NpImage'
+import { ContinuedLink } from '@/components/InsidePage'
 import SectionFiller from '@/components/SectionFiller'
+import FlightChart, { PassportStamps } from '@/components/visuals/FlightChart'
 import { countries, upcomingCountries } from '@/content/travel'
 
 const condensed = '"Barlow Condensed", sans-serif'
 const serif = '"Source Serif 4", serif'
 const display = '"Bodoni Moda", serif'
 
-export default function Travel() {
+// The front page keeps the timeline; /travel adds the essays and the full country list (`full`).
+export default function Travel({ full = false }: { full?: boolean }) {
+  const Title = full ? 'h1' : 'h2'
   const [activeIndex, setActiveIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -36,12 +40,11 @@ export default function Travel() {
     SG: { src: '/pr-sg-changi.webp', caption: 'Changi Airport — Singapore, 2022' },
     PL: { src: '/pr-poland-krakow.webp', caption: 'Krakow Old Town — Poland, 2023' },
     AT: { src: '/pr-austria.webp', caption: 'Vienna — Austria, 2023' },
-    HU: { src: '/pr-hungary.webp', caption: 'Budapest — Hungary, 2023' },
     SK: { src: '/pr-slovakia.webp', caption: 'Bratislava — Slovakia, 2023' },
-    CZ: { src: 'https://picsum.photos/seed/prague-old-town/800/400', caption: 'Old Town, Prague — Czech Rep., 2023' },
+    CZ: { src: '/pr-czech-prague.webp', caption: 'Charles Bridge, Prague — Czech Rep., 2023' },
   }
-  // Countries without their own photo yet show the travel still, captioned with the country
-  const activeImage = countryImages[active.code] ?? { src: '/pr-travel-still.webp', caption: `${active.name}, ${active.year}` }
+  // Countries without their own photo yet show the portrait, and the caption says so
+  const activeImage = countryImages[active.code] ?? { src: '/pr-travel-still.webp', caption: `${active.name}, ${active.year} — no photo filed yet` }
 
   return (
     <section id="travel" style={{ borderBottom: '2px solid var(--fg)' }}>
@@ -246,12 +249,14 @@ export default function Travel() {
           .tv-row2 > div { min-width: 0; overflow-wrap: break-word; word-break: break-word; }
           .tv-row2-sidebar { border-left: none !important; border-top: 1px solid rgba(14,14,12,0.18); }
           .tv-upcoming-card { overflow-wrap: break-word; word-break: break-word; }
-          .tv-timeline-container { display: none; }
-          .tv-dot-label { font-size: 7px; letter-spacing: .04em; }
+          /* Nine names don't fit; the chosen country is named right below */
+          .tv-dot-label, .tv-dot-year { display: none; }
+          .tv-dot-wrap { padding: 12px 0; }
+          .tv-timeline-ticks { display: none; }
           .tv-dot { width: 14px; height: 14px; }
           .tv-dot::after { width: 3px; height: 3px; }
-          .tv-timeline-rail { top: 7px; }
-          .tv-timeline-curl-left, .tv-timeline-curl-right { top: -6px; }
+          .tv-timeline-rail { top: 19px; }
+          .tv-timeline-curl-left, .tv-timeline-curl-right { display: none; }
         }
       `}</style>
 
@@ -270,7 +275,7 @@ export default function Travel() {
       {/* ═══ Headline Zone ═══ */}
       <div className="tv-headline-zone section-padding-x" style={{ padding: '28px 16px 24px' }}>
         <div>
-          <h2 style={{
+          <Title style={{
             fontFamily: display,
             fontSize: 'clamp(30px, 5vw, 52px)',
             fontWeight: 900,
@@ -279,9 +284,9 @@ export default function Travel() {
             color: 'var(--fg)',
             margin: '0 0 14px',
           }}>
-            A Man in Motion.<br />
-            <span style={{ color: 'var(--accent)' }}>Across Lands, Carrying Stories Forward.</span>
-          </h2>
+            A man in motion.<br />
+            <span style={{ color: 'var(--accent)' }}>Across lands &amp; oceans.</span>
+          </Title>
         </div>
 
         {/* Headline byline — right side */}
@@ -301,14 +306,15 @@ export default function Travel() {
       </div>
 
       {/* ── Stats quote strip ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(14,14,12,0.03)', borderTop: '1px solid rgba(14,14,12,0.15)', borderBottom: '1px solid rgba(14,14,12,0.15)', padding: '12px 16px' }}>
+      {full && <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(14,14,12,0.03)', borderTop: '1px solid rgba(14,14,12,0.15)', borderBottom: '1px solid rgba(14,14,12,0.15)', padding: '12px 16px' }}>
         <span style={{ fontFamily: condensed, fontSize: '20px', color: 'var(--accent)', lineHeight: 1, flexShrink: 0 }}>&ldquo;</span>
         <p style={{ fontFamily: serif, fontSize: '13px', fontStyle: 'italic', lineHeight: 1.6, color: 'var(--fg)', margin: 0, opacity: 0.85 }}>
-          Nine countries across four continents — two more on the horizon for 2026. The count is not the point. But it keeps growing anyway.
+          Nine countries across two continents — two more on the horizon for 2026. The count is not the point. But it keeps growing anyway.
         </p>
         <span style={{ fontFamily: condensed, fontSize: '20px', color: 'var(--accent)', lineHeight: 1, flexShrink: 0, alignSelf: 'flex-end' }}>&rdquo;</span>
-      </div>
+      </div>}
 
+      {full && (<>
       {/* ═══ Row 1 — Three Columns ═══ */}
       <div className="tv-row1">
 
@@ -471,30 +477,31 @@ export default function Travel() {
 
       <hr className="tv-hr" style={{ marginLeft: '16px', marginRight: '16px' }} />
 
+      </>)}
       {/* ═══ Row 2 — Two Columns ═══ */}
       <div className="tv-row2">
 
         {/* Left — Landscape photo + Timeline */}
         <div className="tv-col-rule" style={{ padding: '20px 20px' }}>
 
-          {/* Landscape photo — updates with selected country */}
-          <div style={{ position: 'relative', width: '100%', height: '320px', overflow: 'hidden', border: '1px solid rgba(14,14,12,0.15)', marginBottom: '6px' }}>
-            <NpImage
-              key={activeImage.src}
-              src={activeImage.src}
-              alt={activeImage.caption}
-              fill
-              sizes="(max-width: 960px) 100vw, 700px"
-            />
-          </div>
-          <div style={{
-            fontFamily: serif,
-            fontSize: '10px',
-            fontStyle: 'italic',
-            color: 'var(--sepia)',
-            marginBottom: '16px',
-          }}>
-            {activeImage.caption}
+          {/* Photo and flight map — both follow the selected country. The 3D page lifts a fixed copy of a photo, so this one stays flat */}
+          <div className="tv-scene">
+            <figure data-fly-flat>
+              <div className="tv-scene-photo">
+                <NpImage
+                  key={activeImage.src}
+                  src={activeImage.src}
+                  alt={activeImage.caption}
+                  fill
+                  sizes="(max-width: 960px) 100vw, 480px"
+                />
+              </div>
+              <figcaption style={{ color: 'var(--sepia)' }}>{activeImage.caption}</figcaption>
+            </figure>
+            <figure>
+              <div className="fc-wrap"><FlightChart visited={countries} planned={upcomingCountries} active={active.code} onPick={handleDotClick} /></div>
+              <figcaption style={{ color: 'var(--sepia)' }}>Flight chart. Every route starts in Chennai; dotted red is still a plan.</figcaption>
+            </figure>
           </div>
 
           {/* Timeline label */}
@@ -652,7 +659,7 @@ export default function Travel() {
               }}>
                 {c.year} · {c.region}
               </div>
-              <p style={{
+              {full && <p style={{
                 fontFamily: serif,
                 fontSize: '12px',
                 lineHeight: 1.6,
@@ -660,12 +667,15 @@ export default function Travel() {
                 margin: 0,
               }}>
                 {c.body}
-              </p>
+              </p>}
             </div>
           ))}
 
+          <PassportStamps visited={countries} />
+          {!full && <ContinuedLink href="/travel">The full travel record</ContinuedLink>}
+
           {/* After That */}
-          <div style={{ marginTop: '8px' }}>
+          {full && <div style={{ marginTop: '8px' }}>
             <div style={{
               fontFamily: condensed,
               fontSize: '9px',
@@ -688,7 +698,7 @@ export default function Travel() {
             }}>
               The list after these two is unwritten. He prefers it that way. A blank itinerary is the most honest kind.
             </p>
-          </div>
+          </div>}
         </div>
       </div>
       <SectionFiller watermark="TRAVEL" footnote="Vol. PR · No. 1 · Travel · Chennai" page="8" accent="#D4A500" />

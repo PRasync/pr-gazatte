@@ -4,7 +4,7 @@ import { projects } from '@/content/lab.mdx'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://prasannar.com'
 
 // Update when page content changes. A build-time `new Date()` tells search engines nothing.
-const LAST_UPDATED = '2026-12-26'
+const LAST_UPDATED = '2026-12-29'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 1,
     },
-    { url: `${SITE_URL}/lab`, lastModified: LAST_UPDATED },
+    ...['lab', 'career', 'stack', 'books', 'travel', 'hobbies'].map((p) => ({ url: `${SITE_URL}/${p}`, lastModified: LAST_UPDATED })),
     ...projects.filter((p) => p.page).map((p) => ({
       url: `${SITE_URL}/lab/${p.page!.slug}`,
       lastModified: LAST_UPDATED,
