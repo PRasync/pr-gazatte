@@ -1,55 +1,15 @@
-// Reusable section flag component for newspaper sections
-// Used across all sections with consistent responsive styling
+import LineName from '@/components/LineName'
+import { chapter, type ChapterId } from '@/lib/chapters'
 
-interface SectionFlagProps {
-  pageLabel: string // e.g., "Op-Ed · Page 2"
-  subtitle?: string // e.g., "Opinion & Analysis"
-  bgColor?: string // Default: var(--fg)
-  textColor?: string // Default: var(--bg)
-}
-
-export default function SectionFlag({ 
-  pageLabel, 
-  subtitle, 
-  bgColor = 'var(--fg)', 
-  textColor = 'var(--bg)' 
-}: SectionFlagProps) {
+/** The bar that opens each page: its name, what it holds in plain words, and the page number. */
+export default function SectionFlag({ id }: { id: ChapterId }) {
+  const { name, what, page } = chapter(id)
+  const red = page % 2 === 1
   return (
-    <div 
-      className="section-padding-x"
-      style={{ 
-        background: bgColor, 
-        color: textColor,
-        paddingTop: '5px',
-        paddingBottom: '5px',
-        display: 'flex', 
-        justifyContent: 'space-between', 
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '8px'
-      }}
-    >
-      <span style={{ 
-        fontFamily: '"Barlow Condensed", sans-serif', 
-        fontSize: 'clamp(9px, 2vw, 10px)', 
-        letterSpacing: '.2em', 
-        textTransform: 'uppercase',
-        fontWeight: 700
-      }}>
-        {pageLabel}
-      </span>
-      {subtitle && (
-        <span 
-          className="hidden sm:inline"
-          style={{ 
-            fontFamily: '"Barlow Condensed", sans-serif', 
-            fontSize: 'clamp(8px, 1.8vw, 10px)', 
-            letterSpacing: '.1em' 
-          }}
-        >
-          {subtitle}
-        </span>
-      )}
+    <div className="chapter-flag section-padding-x" style={red ? { background: 'var(--accent)', color: '#F4EFE6' } : { background: 'var(--fg)', color: 'var(--bg)' }}>
+      <span className="chapter-flag-name"><LineName name={name} /></span>
+      <span className="chapter-flag-what">{what}</span>
+      <span className="chapter-flag-page">Page {page}</span>
     </div>
   )
 }

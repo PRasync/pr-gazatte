@@ -128,71 +128,15 @@ body::after {
   }
 }
 
-/* Newspaper image filter */
-.np-filter {
-  filter: grayscale(0.85) sepia(0.4) contrast(1.15) brightness(0.88);
-}
+/* One newspaper look for every photo on the site. Change it here only.
+   Photos get it from NpImage, or from this class on a plain next/image. */
+:root { --photo-filter: grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85); }
+.np-filter { filter: var(--photo-filter); }
 
-/* Lighter vintage filter for PhotoDesk */
-.np-filter-light {
-  filter: grayscale(0.65) sepia(0.35) contrast(1.12) brightness(0.88);
-}
-
-/* Remove filter — "Show Original Colors" */
-.np-filter-off {
-  filter: none !important;
-}
-
-/* ── Photo skeleton (newspaper-themed loading placeholder) ───── */
-@keyframes skeletonPulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @keyframes skeletonPulse {
-    0%, 100% { opacity: 0.7; }
-  }
-}
-
-.photo-skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: #d8d0bc;
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(14,14,12,0.06) 0px,
-      rgba(14,14,12,0.06) 1px,
-      transparent 1px,
-      transparent 8px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(14,14,12,0.06) 0px,
-      rgba(14,14,12,0.06) 1px,
-      transparent 1px,
-      transparent 8px
-    );
-  animation: skeletonPulse 1.8s ease-in-out infinite;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo-skeleton::after {
-  content: 'DEVELOPING...';
-  font-family: "Barlow Condensed", sans-serif;
-  font-size: 8px;
-  letter-spacing: 0.2em;
-  color: rgba(14,14,12,0.35);
-  text-transform: uppercase;
-  position: absolute;
-  bottom: 6px;
-  left: 0;
-  right: 0;
-  text-align: center;
-}
+/* "Original colours" in the gallery: the switch sets data-photos on <html>, so the lifted
+   copies on the 3D page follow it too */
+.np-filter-off,
+[data-photos='original'] .gallery-photo { filter: none; }
 
 /* ── Lightbox overlay ────────────────────────────────────────── */
 .lightbox-overlay {
@@ -870,4 +814,90 @@ html[data-splash]::before {
   /* Sepia is too pale for text */
   main :is([style*='color:var(--sepia)'], [style*='color: var(--sepia)']) { color: color-mix(in srgb, var(--fg) 72%, var(--bg)) !important; }
   main p { text-align: left !important; }
+}
+
+/* ── Page names ───────────────────────────────────────────────────
+   Headline, Timeline, Mainline... The shared "line" is always set in italics. */
+.chapter-flag { display: flex; align-items: baseline; gap: 14px; padding-top: 7px; padding-bottom: 9px; }
+.chapter-flag-name { font: 900 clamp(24px, 3vw, 32px)/1 'Bodoni Moda', serif; letter-spacing: -0.01em; }
+.chapter-flag-what { font: 600 14px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.chapter-flag-page { margin-left: auto; font: 600 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+.next-page { font: italic 600 13px/1.4 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; color: var(--accent); text-decoration: none; }
+.next-page:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The index lines up every "line", so the rhyme shows at a glance */
+.index-row { display: grid; grid-template-columns: 24px auto 1fr; align-items: baseline; gap: 6px; padding: 5px 0; border-bottom: 1px dotted var(--rule); color: var(--fg); text-decoration: none; }
+.index-page { font: 700 12px/1 'Barlow Condensed', sans-serif; color: var(--accent); }
+.index-name { width: 92px; text-align: right; font: 900 20px/1.15 'Bodoni Moda', serif; letter-spacing: -0.01em; }
+.index-what { padding-left: 6px; font: 400 13px/1.2 'Barlow Condensed', sans-serif; }
+.index-row:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+.menu-name { display: block; width: 130px; margin-left: 34px; text-align: right; font: 900 26px/1.1 'Bodoni Moda', serif; letter-spacing: -0.01em; text-transform: none; }
+.menu-what { flex: 1; font: 400 14px/1.2 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; text-align: left; opacity: 0.75; text-transform: none; }
+
+/* ── Photo pages ──────────────────────────────────────────────── */
+.photo-frame { position: relative; display: block; overflow: hidden; padding: 0; border: 1px solid var(--fg); outline: 5px solid var(--bg); outline-offset: -6px; background: color-mix(in srgb, var(--fg) 14%, var(--bg)); }
+.photo-frame img { transition: scale 0.5s ease-out; }
+a:hover > .photo-frame img, a.photo-frame:hover img, button.photo-frame:hover img { scale: 1.04; }
+.ps { padding-top: 26px; }
+.ps-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 36px; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 3px double var(--fg); }
+.ps-title { margin: 0; font: 900 clamp(34px, 5vw, 62px)/1.02 'Bodoni Moda', serif; letter-spacing: -0.025em; color: var(--fg); }
+.ps-dek { flex: 1 1 300px; max-width: 460px; margin: 0; font: italic 400 14px/1.55 'Source Serif 4', serif; }
+.ps-lead { display: grid; grid-template-columns: 2.35fr 1fr; gap: 26px; margin-bottom: 24px; }
+.ps-big { margin: 0; }
+.ps-big-frame { aspect-ratio: 16 / 9; }
+.ps-cap { margin-top: 8px; font: italic 400 13px/1.4 'Source Serif 4', serif; }
+.ps-cap b, .ps-kicker { font: 700 12px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.ps-cap b { margin-right: 6px; }
+.ps-kicker { padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid var(--accent); }
+.ps-note p { margin: 0 0 12px; font: 400 13px/1.65 'Source Serif 4', serif; }
+.ps-switch { display: block; min-height: 34px; padding: 0 14px; border: 1px solid var(--fg); background: transparent; color: var(--fg); font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.ps-switch:hover, .ps-switch[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+.ps-tiles { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.ps-tile { display: block; color: var(--fg); text-decoration: none; }
+.ps-tile-frame { aspect-ratio: 4 / 5; }
+.ps-tile-name { display: block; margin-top: 9px; font: 900 19px/1.1 'Bodoni Moda', serif; }
+.ps-tile-count { display: block; margin-top: 4px; font: 400 13px/1.25 'Barlow Condensed', sans-serif; letter-spacing: 0.02em; }
+.ps-tile:hover .ps-tile-name { color: var(--accent); }
+
+.pg .ps-head { margin-top: 26px; }
+.pg-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; padding-top: 10px; padding-bottom: 10px; background: var(--bg); border-top: 1px solid var(--fg); border-bottom: 1px solid var(--fg); }
+.pg-tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.pg-tabs::-webkit-scrollbar { display: none; }
+.pg-tabs button { flex: none; min-height: 38px; padding: 0 13px; border: 1px solid var(--rule); background: transparent; color: var(--fg); font: 700 15px/1 'Barlow Condensed', sans-serif; letter-spacing: 0.03em; cursor: pointer; }
+.pg-tabs button i { margin-left: 3px; font-style: normal; font-weight: 400; opacity: 0.7; }
+.pg-tabs button:hover { border-color: var(--fg); }
+.pg-tabs button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #f4efe6; }
+.pg-body { padding-bottom: 30px; }
+/* A category far off screen costs nothing to draw, however many photos it has */
+.pg-album { padding-top: 26px; content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.pg-album-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 14px; }
+.pg-album-head h2 { margin: 0; font: 900 clamp(24px, 3vw, 34px)/1.1 'Bodoni Moda', serif; letter-spacing: -0.01em; }
+.pg-album-head p { margin: 0; font: italic 400 15px/1.5 'Source Serif 4', serif; }
+.pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-auto-flow: dense; gap: 12px; }
+.pg-grid li { aspect-ratio: 3 / 4; }
+.pg-grid .pg-wide { grid-column: span 2; aspect-ratio: auto; }
+.pg-grid button { width: 100%; height: 100%; cursor: zoom-in; }
+.pg-grid button > span { position: absolute; left: 7px; bottom: 7px; padding: 3px 7px; background: var(--bg); color: var(--fg); font: 700 12px/1 'Barlow Condensed', sans-serif; }
+
+@media (max-width: 759px) {
+  .chapter-flag { gap: 10px; }
+  .chapter-flag-what { font-size: 13px; letter-spacing: 0.05em; }
+  .next-page { font-size: 15px !important; display: inline-block; padding: 8px 0; }
+  .index-row { padding: 9px 0; grid-template-columns: 30px auto 1fr; }
+  .index-page { font-size: 14px; }
+  .index-name { width: 112px; font-size: 25px; }
+  .index-what { font-size: 16px; }
+  .ps-lead { grid-template-columns: 1fr; gap: 18px; }
+  .ps-big-frame { aspect-ratio: 4 / 3; }
+  .ps-tiles { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
+  .ps-tiles li:first-child { grid-column: 1 / -1; }
+  .ps-tiles li:first-child .ps-tile-frame { aspect-ratio: 16 / 10; }
+  .ps-dek, .ps-note p { font-size: 16px; }
+  .ps-tile-count { font-size: 14px; }
+  .ps-switch { min-height: 42px; }
+  .pg-bar { flex-wrap: wrap; gap: 8px; }
+  .pg-tabs { flex: 1 1 100%; }
+  .pg-tabs button { min-height: 42px; }
+  .pg-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
 }

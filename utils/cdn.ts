@@ -11,12 +11,3 @@ export type PhotoVariant = 'thumb' | 'medium' | 'full'
 export function photoUrl(album: string, seq: string, variant: PhotoVariant): string {
   return `${CDN_BASE}/images/generated/${album}/${seq}/${variant}.webp`
 }
-
-/**
- * Returns the CDN URL for an album thumbnail.
- * @param slug  Album slug (e.g. 'doors')
- * @param ext   File extension ('jpg' or 'jpeg')
- */
-export function albumThumbnail(slug: string, ext: 'jpg' | 'jpeg' = 'jpg'): string {
-  return `${CDN_BASE}/assets/albums/tnail_${slug}.${ext}`
-}

@@ -9,7 +9,7 @@ export const metadata = insideMeta(
 
 export default function Page() {
   return (
-    <InsidePage from="travel">
+    <InsidePage from="skyline">
       <Travel full />
     </InsidePage>
   )

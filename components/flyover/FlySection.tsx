@@ -1,44 +1,22 @@
 import type { ReactNode } from 'react'
+import { chapter, type ChapterId } from '@/lib/chapters'
 
-type Prop =
-  | 'press'
-  | 'quill'
-  | 'chart'
-  | 'coins'
-  | 'rack'
-  | 'briefcase'
-  | 'flask'
-  | 'camera'
-  | 'books'
-  | 'globe'
-  | 'airliner'
-  | 'cup'
-  | 'envelope'
+/** The district of the town that stands beside the paper on this page. Built in town.js. */
+export type Scene = 'press' | 'bank' | 'railway' | 'airport' | 'library' | 'works' | 'hills' | 'post'
 
-/** Tags a Gazette section with what the 3D world should show beside it. */
-export default function FlySection({
-  title,
-  kicker,
-  dek,
-  object,
-  accent,
-  children,
-}: {
-  title: string
-  kicker: string
-  dek: string
-  object?: Prop
-  accent: string
-  children: ReactNode
-}) {
+/** Tags one part of the paper with what the 3D world shows beside it. No id means the colophon. */
+export default function FlySection({ id, dek, scene, signs, children }: { id?: ChapterId; dek: string; scene?: Scene; signs?: string; children: ReactNode }) {
+  const c = id && chapter(id)
   return (
     <div
       data-fly-section=""
-      data-title={title}
-      data-kicker={kicker}
+      data-section={c ? (c.page > 1 ? c.id : undefined) : 'footer'}
+      data-title={c ? c.name : ''}
+      data-kicker={c ? `P.${c.page} · ${c.name}` : 'Colophon'}
       data-dek={dek}
-      data-object={object}
-      data-accent={accent}
+      data-scene={scene}
+      data-signs={signs}
+      data-accent={c ? c.accent : '#C1272D'}
     >
       {children}
     </div>

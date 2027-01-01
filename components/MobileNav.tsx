@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import ThemeToggle from '@/components/ThemeToggle'
+import LineName from '@/components/LineName'
+import { chapters } from '@/lib/chapters'
 
-const navItems = ['Op-Ed', 'Tech', 'Career', 'Lab', 'Photos', 'Books', 'Travel', 'Hobbies', 'Contact']
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false)
@@ -90,11 +91,11 @@ export default function MobileNav() {
             THE PR GAZETTE
           </div>
           
-          <nav style={{ width: '100%', maxWidth: '280px' }}>
-            {navItems.map(item => (
+          <nav style={{ width: '100%', maxWidth: '320px' }}>
+            {chapters.map(c => (
               <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
+                key={c.id}
+                href={`#${c.id}`}
                 onClick={() => setOpen(false)}
                 className="touch-target-padded"
                 style={{ 
@@ -107,19 +108,19 @@ export default function MobileNav() {
                   borderBottom: '1px solid rgba(244,239,230,0.15)', 
                   width: '100%',
                   textAlign: 'center',
-                  display: 'block',
-                  transition: 'background 0.15s, color 0.15s, padding-left 0.15s'
+                  display: 'flex',
+                  gap: '14px',
+                  transition: 'background 0.15s, color 0.15s'
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.background = 'rgba(244,239,230,0.1)'
-                  e.currentTarget.style.paddingLeft = '20px'
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.background = 'none'
-                  e.currentTarget.style.paddingLeft = '16px'
                 }}
               >
-                {item}
+                <span className="menu-name"><LineName name={c.name} /></span>
+                <span className="menu-what">{c.what}</span>
               </a>
             ))}
           </nav>

@@ -4,18 +4,7 @@ import { useState, useEffect } from 'react'
 import ThemeToggle from '@/components/ThemeToggle'
 import MobileNav from '@/components/MobileNav'
 import { track } from '@/lib/analytics'
-
-const navItems = [
-  { label: 'Op-Ed',   id: 'op-ed'   },
-  { label: 'Tech',    id: 'tech'    },
-  { label: 'Career',  id: 'career'  },
-  { label: 'Lab',     id: 'lab'     },
-  { label: 'Photos',  id: 'photos'  },
-  { label: 'Books',   id: 'books'   },
-  { label: 'Travel',  id: 'travel'  },
-  { label: 'Hobbies', id: 'hobbies' },
-  { label: 'Contact', id: 'contact' },
-]
+import { chapters } from '@/lib/chapters'
 
 export default function StickyNav() {
   const [activeId, setActiveId] = useState('')
@@ -48,7 +37,7 @@ export default function StickyNav() {
       setActiveId(best.id)
     }, { rootMargin: '-35% 0px -35% 0px', threshold: [0, 0.25, 0.5, 0.75, 1] })
 
-    navItems.forEach(({ id }) => {
+    chapters.forEach(({ id }) => {
       const el = document.getElementById(id)
       if (el) observer.observe(el)
     })
@@ -81,12 +70,13 @@ export default function StickyNav() {
         <span style={{ color: 'var(--accent)', fontWeight: 700, fontSize: 'clamp(9px, 2vw, 10px)' }}>★ FIRST EDITION</span>
 
         <nav className="hidden md:flex" style={{ gap: '20px' }} aria-label="Sections">
-          {navItems.map(({ label, id }) => {
+          {chapters.map(({ name, what, id }) => {
             const isActive = activeId === id
             return (
               <a
                 key={id}
                 href={`#${id}`}
+                title={what}
                 aria-current={isActive ? 'location' : undefined}
                 onClick={() => track('nav_click', { section: id })}
                 style={{
@@ -96,7 +86,7 @@ export default function StickyNav() {
                   transition: 'color 0.2s',
                 }}
               >
-                {label}
+                {name}
               </a>
             )
           })}

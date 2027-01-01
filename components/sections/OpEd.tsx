@@ -1,4 +1,4 @@
-import SectionFlag from '@/components/SectionFlag'
+import NextPage from '@/components/NextPage'
 import SectionFiller from '@/components/SectionFiller'
 import Crossword from '@/components/visuals/Crossword'
 import { getFormattedShortDate } from '@/utils/date'
@@ -7,8 +7,6 @@ import Image from 'next/image'
 export default function OpEd() {
   return (
     <section id="op-ed" style={{ borderBottom: '2px solid var(--fg)' }}>
-      <SectionFlag pageLabel="Op-Ed · Page 2" subtitle="Opinion & Analysis" />
-
       {/* Responsive grid: 3-col desktop → single column mobile */}
       <div className="responsive-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 2fr 1fr', columnGap: 0 }}>
         
@@ -22,7 +20,7 @@ export default function OpEd() {
           
           {/* Portrait. Phones skip it: the front page portrait is just above */}
           <div className="hide-mobile" style={{ marginTop: '20px', height: 'clamp(300px, 50vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
-            <Image src="/pr-oped-still.webp" alt="Prasanna Rajendran, Chennai" fill sizes="(max-width: 1023px) 100vw, 25vw" style={{ objectFit: 'cover', filter: 'grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85)' }} />
+            <Image className="np-filter" src="/pr-oped-still.webp" alt="Prasanna Rajendran, Chennai" fill sizes="(max-width: 1023px) 100vw, 25vw" style={{ objectFit: 'cover' }} />
           </div>
         </div>
 
@@ -56,7 +54,7 @@ export default function OpEd() {
           
           <div style={{ marginTop: '20px', borderTop: '1px solid var(--fg)', paddingTop: '8px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(9px, 2vw, 10px)', color: 'var(--sepia)' }}>
             <span>{getFormattedShortDate()}</span>
-            <span style={{ color: 'var(--accent)' }}>Continued on p. 3 →</span>
+            <NextPage after="headline" />
           </div>
         </div>
 
@@ -73,7 +71,7 @@ export default function OpEd() {
           
         </div>
       </div>
-      <SectionFiller watermark="OP · ED" footnote="Vol. PR · No. 1 · Op-Ed · Chennai" page="2" accent="#00AFEC" />
+      <SectionFiller id="headline" />
 
     </section>
   )

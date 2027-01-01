@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import NpImage from '@/components/NpImage'
 import { ContinuedLink } from '@/components/InsidePage'
+import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import Shelf from '@/components/visuals/Shelf'
 
@@ -302,16 +303,13 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
         [data-theme="ink"] .br-left-col { border-right-color: var(--rule) !important; }
 
         /* ── Responsive ── */
-        .br-flag { padding: 5px 16px; }
         .br-left-col { padding: 20px 16px; }
         .br-table-container { padding: 0 16px; }
         @media (min-width: 640px) {
-          .br-flag { padding: 5px 24px; }
           .br-left-col { padding: 20px 24px; }
           .br-table-container { padding: 0 24px; }
         }
         @media (min-width: 1024px) {
-          .br-flag { padding: 5px 32px; }
           .br-left-col { padding: 20px 28px 20px 32px; }
           .br-table-container { padding: 0 32px; }
         }
@@ -331,14 +329,7 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
         }
       `}</style>
 
-      {/* ── Section bar ── */}
-      <div className="br-flag" style={{
-        background: 'var(--accent)', color: '#F4EFE6',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-      }}>
-        <span style={{ fontFamily: condensed, fontSize: '10px', letterSpacing: '.2em', textTransform: 'uppercase' }}>Culture &amp; Character · The Reading Life</span>
-        <span style={{ fontFamily: condensed, fontSize: '10px' }}>Page 7</span>
-      </div>
+      <SectionFlag id="storyline" />
 
       {/* ── Top 2-col: [headline + writing] | [tall photo] ── */}
       <div
@@ -554,7 +545,7 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
 
       </div>
       </>)}
-      <SectionFiller watermark="BOOKS" footnote="Vol. PR · No. 1 · Books · Chennai" page="7" accent="#EC008C" />
+      <SectionFiller id="storyline" />
 
     </section>
   )

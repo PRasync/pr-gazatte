@@ -44,7 +44,12 @@ export default function Flyover({ children, homeHref = '/flat' }: { children: Re
         <div className="fly-plate">
           <div className="fly-bed" aria-hidden="true" />
           <article className="fly-sheet">{children}</article>
-          <div className="fly-type" aria-hidden="true" />
+        </div>
+      </div>
+      {/* Lifted titles and photos: their own stage, above the strings, moving in step with the paper */}
+      <div className="fly-stage fly-stage-air" aria-hidden="true">
+        <div className="fly-plate">
+          <div className="fly-type" />
         </div>
       </div>
       <div className="fly-spacer" aria-hidden="true" />

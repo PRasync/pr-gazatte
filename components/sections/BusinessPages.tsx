@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { ContinuedLink } from '@/components/InsidePage'
 import SectionFlag from '@/components/SectionFlag'
+import NextPage from '@/components/NextPage'
 import SectionFiller from '@/components/SectionFiller'
 import { timeline, numbers } from '@/content/career.mdx'
 
@@ -30,7 +31,7 @@ export default function BusinessPages({ full = false }: { full?: boolean }) {
   return (
     <section id="career" style={{ borderBottom: '2px solid var(--fg)' }}>
 
-      <SectionFlag pageLabel="Business · Page 4" subtitle="The Career Beat" />
+      <SectionFlag id="timeline" />
 
       {/* MOBILE ONLY: Stats + Education strip — mirrors left column content, hidden on lg+ where the column is visible */}
       <div className="lg:hidden section-padding-x" style={{ borderBottom: '1px solid rgba(14,14,12,0.15)', paddingTop: '20px', paddingBottom: '20px' }}>
@@ -191,11 +192,11 @@ export default function BusinessPages({ full = false }: { full?: boolean }) {
 
           {/* Photo fills remaining height */}
           <div style={{ flex: 1, minHeight: full ? '500px' : '300px', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
-            <Image
+            <Image className="np-filter"
               src="/pr-business-still.webp"
               alt="Prasanna Rajendran, Chennai"
               fill
-              style={{ objectFit: 'cover', filter: 'grayscale(0.9) sepia(0.75) contrast(0.9) brightness(0.95)' }}
+              style={{ objectFit: 'cover' }}
             />
             <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(14,14,12,0.65))', padding: '16px 8px 6px' }}>
               <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'rgba(244,239,230,0.8)', letterSpacing: '.08em' }}>Chennai · 2024</span>
@@ -204,15 +205,13 @@ export default function BusinessPages({ full = false }: { full?: boolean }) {
 
           {/* Continued */}
           <div style={{ marginTop: '12px', borderTop: '1px solid rgba(14,14,12,0.15)', paddingTop: '10px', textAlign: 'right' }}>
-            <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', fontStyle: 'italic' }}>
-              Continued on skills &amp; projects →
-            </span>
+            <NextPage after="timeline" full={full} />
           </div>
 
         </div>
 
       </div>
-      <SectionFiller watermark="CAREER" footnote="Vol. PR · No. 1 · Career Beat · Chennai" page="4" accent="#D4A500" />
+      <SectionFiller id="timeline" />
 
     </section>
   )

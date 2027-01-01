@@ -1,13 +1,10 @@
-interface SectionFillerProps {
-  watermark?: string
-  footnote?: string
-  page?: string
-  accent?: string
-}
+import { chapter, type ChapterId } from '@/lib/chapters'
 
 const CMYK = ['#00AFEC', '#EC008C', '#FFF200', '#1a1a1a'] as const
 
-export default function SectionFiller({ watermark, footnote, page, accent = 'var(--accent)' }: SectionFillerProps) {
+/** The foot of a page: watermark, edition line and page number, all from the page list. */
+export default function SectionFiller({ id }: { id: ChapterId }) {
+  const { name, page, accent } = chapter(id)
   return (
     <div className="sf-root">
       <style>{`
@@ -38,10 +35,10 @@ export default function SectionFiller({ watermark, footnote, page, accent = 'var
       `}</style>
 
       <div className="sf-grid" />
-      {watermark && <div className="sf-watermark">{watermark}</div>}
+      <div className="sf-watermark">{name.toUpperCase()}</div>
 
       <div className="sf-bar">
-        <div className="sf-footnote">{footnote || 'The PR Gazette · Chennai'}</div>
+        <div className="sf-footnote">Vol. PR · No. 1 · {name} · Chennai</div>
 
         <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
           {[0.35, 0.2, 0.1].map((op, i) => (
@@ -55,7 +52,7 @@ export default function SectionFiller({ watermark, footnote, page, accent = 'var
               <div key={color} className="sf-cmyk-dot" style={{ background: color, left: `${i * 6}px` }} />
             ))}
           </div>
-          {page && <div className="sf-page">p. {page}</div>}
+          <div className="sf-page">p. {page}</div>
         </div>
       </div>
     </div>

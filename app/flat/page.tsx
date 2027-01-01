@@ -1,20 +1,11 @@
 import type { Metadata } from 'next'
 import StickyNav from '@/components/StickyNav'
-import Masthead from '@/components/sections/Masthead'
-import OpEd from '@/components/sections/OpEd'
-import TechDesk from '@/components/sections/TechDesk'
-import BusinessPages from '@/components/sections/BusinessPages'
-import LabReport from '@/components/sections/LabReport'
-import PhotoDesk from '@/components/sections/PhotoDesk'
-import BooksReview from '@/components/sections/BooksReview'
-import Travel from '@/components/sections/Travel'
-import OffDuty from '@/components/sections/OffDuty'
-import Classifieds from '@/components/sections/Classifieds'
-import Footer from '@/components/sections/Footer'
 import SectionTracker from '@/components/SectionTracker'
 import SmoothScroll from '@/components/SmoothScroll'
 import BackToTop from '@/components/BackToTop'
 import FlatBar from '@/components/flyover/FlatBar'
+import Edition from '@/components/Edition'
+import { TRACKED_IDS } from '@/lib/chapters'
 
 export const revalidate = 86400
 
@@ -24,38 +15,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-const SECTION_IDS = [
-  'op-ed',
-  'tech',
-  'career',
-  'lab',
-  'photos',
-  'books',
-  'travel',
-  'hobbies',
-  'contact',
-  'footer',
-]
-
 export default function FlatEdition() {
   return (
     <main>
       <SmoothScroll />
-      <SectionTracker sectionIds={SECTION_IDS} />
+      <SectionTracker sectionIds={TRACKED_IDS} />
       <BackToTop />
       <FlatBar />
       <StickyNav />
-      <Masthead />
-      <OpEd />
-      <TechDesk />
-      <BusinessPages />
-      <LabReport />
-      <PhotoDesk />
-      <BooksReview />
-      <Travel />
-      <OffDuty />
-      <Classifieds />
-      <Footer />
+      <Edition />
     </main>
   )
 }

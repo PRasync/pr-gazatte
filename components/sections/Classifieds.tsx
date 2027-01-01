@@ -253,7 +253,7 @@ export default function Classifieds() {
         }
       `}</style>
 
-      <SectionFlag pageLabel="Contact · Page 10" subtitle="Correspondence Welcomed" />
+      <SectionFlag id="hotline" />
 
       <div className="section-padding-x section-padding-y">
         <div className="cl-main-grid">
@@ -445,12 +445,12 @@ export default function Classifieds() {
 
           {/* Col 4 — Photo */}
           <div className="cl-col4" style={{ position: 'relative', minHeight: '420px', overflow: 'hidden', border: '1px solid var(--cl-border-subtle)' }}>
-            <Image
+            <Image className="np-filter"
               src="/pr-contact-still.webp"
               alt="Prasanna Rajendran, Chennai"
               fill
               sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
-              style={{ objectFit: 'cover', filter: 'grayscale(0.85) sepia(0.4) contrast(1.1) brightness(0.88)' }}
+              style={{ objectFit: 'cover' }}
             />
             <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(14,14,12,0.72))', padding: '32px 12px 10px' }}>
               <span style={{ fontFamily: condensed, fontSize: '8px', color: 'rgba(244,239,230,0.78)', letterSpacing: '.08em' }}>Prasanna R. · Chennai</span>
@@ -466,7 +466,7 @@ export default function Classifieds() {
           </div>
         </div>
       </div>
-      <SectionFiller watermark="CONTACT" footnote="Vol. PR · No. 1 · Correspondence · Chennai" page="10" accent="#00AFEC" />
+      <SectionFiller id="hotline" />
 
     </section>
   )

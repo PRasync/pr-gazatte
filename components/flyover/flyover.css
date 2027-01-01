@@ -38,6 +38,8 @@
 .fly-wires { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .fly:not(.fly-ready) .fly-wires { display: none; }
 
+.fly-stage-air { z-index: 4 !important; } /* lifted titles and photos, above the strings */
+.fly:not(.fly-ready) .fly-stage-air { display: none; }
 .fly-stage {
   position: fixed;
   inset: 0;
@@ -148,9 +150,12 @@
 /* Each tick names a thing in the section: 7.03 Atomic Habits */
 .fly-ruler-num {
   font: 400 13px/1.2 var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace;
-  color: rgba(244, 239, 230, 0.78);
+  color: var(--fly-cream);
+  /* The town lies behind the ruler, so each name sits on its own dark tag */
+  background: rgba(14, 14, 12, 0.72);
+  padding: 3px 7px;
 }
-.fly-ruler-num i { font-style: normal; color: rgba(244, 239, 230, 0.45); margin-right: 6px; }
+.fly-ruler-num i { font-style: normal; color: rgba(244, 239, 230, 0.6); margin-right: 6px; }
 .fly-ruler-num::before {
   content: '';
   position: absolute;
@@ -159,7 +164,7 @@
   height: 1px;
   background: rgba(244, 239, 230, 0.7);
 }
-.fly-ruler-left .fly-ruler-num { right: 34px; padding-right: 0; }
+.fly-ruler-left .fly-ruler-num { right: 34px; }
 .fly-ruler-right .fly-ruler-num { left: 34px; }
 .fly-ruler-sec {
   font: 700 15px/1 var(--font-condensed, 'Barlow Condensed'), sans-serif;
@@ -173,25 +178,6 @@
 .fly-ruler-left .fly-ruler-sec { right: 34px; }
 .fly-ruler-right .fly-ruler-sec { left: 34px; }
 
-.fly-reg {
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  border: 1.5px solid rgba(244, 239, 230, 0.55);
-  border-radius: 50%;
-  background:
-    linear-gradient(rgba(244, 239, 230, 0.55), rgba(244, 239, 230, 0.55)) center / 1.5px 70px no-repeat,
-    linear-gradient(rgba(244, 239, 230, 0.55), rgba(244, 239, 230, 0.55)) center / 70px 1.5px no-repeat;
-}
-.fly-cmyk { display: grid; gap: 0; width: 36px; }
-.fly-cmyk i { display: block; height: 36px; }
-.fly-cmyk i:nth-child(1) { background: #00afec; }
-.fly-cmyk i:nth-child(2) { background: #ec008c; }
-.fly-cmyk i:nth-child(3) { background: #fff200; }
-.fly-cmyk i:nth-child(4) { background: #1a1a1a; outline: 1px solid rgba(244, 239, 230, 0.3); }
-.fly-cmyk i:nth-child(5) { background: rgba(244, 239, 230, 0.5); }
-.fly-cmyk i:nth-child(6) { background: rgba(244, 239, 230, 0.2); }
-
 .fly-label {
   display: flex;
   flex-direction: column;
@@ -202,13 +188,12 @@
   transform: translateY(-50%) translateZ(calc(var(--lift, 0) * 170px)) rotateX(calc(var(--tilt) * -0.9 * var(--lift, 0)));
   opacity: calc(var(--tf, 0) * (0.25 + var(--lift, 0) * 0.75));
   backface-visibility: hidden;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+  padding: 12px 14px 13px;
+  background: rgba(14, 14, 12, 0.78);
+  border-top: 3px solid var(--c);
 }
 .fly-label-k {
-  font: 700 13px/1 var(--font-condensed, 'Barlow Condensed'), sans-serif;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--c);
+  font: italic 900 24px/1 var(--font-display, 'Bodoni Moda'), serif;
 }
 .fly-label-t {
   position: relative;
@@ -218,15 +203,8 @@
 }
 .fly-label-d {
   font: 400 15px/1.45 var(--font-source-serif, 'Source Serif 4'), serif;
-  color: rgba(244, 239, 230, 0.72);
+  color: rgba(244, 239, 230, 0.86);
 }
-.fly-page {
-  font: 900 64px/1 var(--font-display, 'Bodoni Moda'), serif;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(244, 239, 230, 0.35);
-  transform: translateY(-100%);
-}
-
 /* ── The section headline, lifted off the page ─────────────────
    A copy sits exactly over the real headline; as the section arrives the
    original fades and the copy stands up into the air on a cut of paper. */
@@ -339,9 +317,16 @@
 
   .fly-title-lift { transform: translateZ(calc(1px + var(--lift, 0) * 80px)) rotateX(calc(var(--tilt) * -0.82 * var(--lift, 0))); }
   .fly-ruler-num, .fly-ruler-sec { max-width: 120px; font-size: 10px; }
-  /* Strings pass behind the paper, so they never cross the text */
-  .fly-wires { z-index: 1; }
+
+  /* Each page is its own sheet, with a gap above it where the town shows through */
+  .fly-gap { display: block; height: var(--fly-gap, 200px); }
+  .fly-sheet { background: linear-gradient(var(--bg), var(--bg)) top / 100% 48px no-repeat; box-shadow: none; }
+  .fly-sheet [data-fly-section] { background: var(--bg); }
+  .fly-sheet::after { display: none; }
+  .fly:not(.fly-ready) .fly-gap { background: #453e32; }
 }
+/* No 3D in this browser: no town, so no gaps either */
+.fly-noworld .fly-gap { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .fly-plate { will-change: auto; }

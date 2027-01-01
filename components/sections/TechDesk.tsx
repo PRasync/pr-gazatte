@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { getMonthYear } from '@/utils/date'
 import { ContinuedLink } from '@/components/InsidePage'
+import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import MarketMap, { CuriosityDial } from '@/components/visuals/MarketMap'
 import { stocks as initialStocks, indices } from '@/content/skills.mdx'
@@ -221,11 +222,7 @@ export default function TechDesk({ full = false }: { full?: boolean }) {
         }
       `}</style>
 
-      {/* ── Red banner ───────────────────────────────────────── */}
-      <div style={{ background: 'var(--accent)', color: '#F4EFE6', padding: '5px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontFamily: condensed, fontSize: '10px', letterSpacing: '.2em', textTransform: 'uppercase' }}>Tech Desk · Page 3</span>
-        <span style={{ fontFamily: condensed, fontSize: '10px' }}>MARKETS · STACK REPORT · ENGINEERING</span>
-      </div>
+      <SectionFlag id="mainline" />
 
       {/* ── Ticker strip ─────────────────────────────────────── */}
       <div style={{ overflow: 'hidden', borderBottom: '1px solid var(--fg)', background: 'var(--fg)', padding: '6px 0' }}>
@@ -367,7 +364,7 @@ export default function TechDesk({ full = false }: { full?: boolean }) {
           </>)}
         </div>
       </div>
-      <SectionFiller watermark="TECH" footnote="Vol. PR · No. 1 · Tech Desk · Chennai" page="3" accent="#EC008C" />
+      <SectionFiller id="mainline" />
 
     </section>
   )

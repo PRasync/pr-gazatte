@@ -46,7 +46,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
         }
       `}</style>
 
-      <SectionFlag pageLabel="Lab Report · Page 5" subtitle="Self-Hosting · Servers · Infrastructure" bgColor="var(--accent)" />
+      <SectionFlag id="pipeline" />
 
       {/* Subhead strip */}
       <div className="section-padding-x" style={{ borderBottom: '1px solid rgba(14,14,12,0.2)', paddingTop: '8px', paddingBottom: '8px', textAlign: 'center' }}>
@@ -189,7 +189,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           </>)}
         </div>
       </div>
-      <SectionFiller watermark="LAB" footnote="Vol. PR · No. 1 · Lab Report · Chennai" page="5" accent="var(--fg)" />
+      <SectionFiller id="pipeline" />
 
     </section>
   )

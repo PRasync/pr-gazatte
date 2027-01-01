@@ -34,12 +34,8 @@ declare module '*.mdx' {
 
   // content/photos.mdx
   export const meta: {
-    sectionBar: string
-    kicker: string
     pullQuote: string
     headerQuote: string
-    contactSheetCaption: string
-    sectionFillerFootnote: string
   }
   export const editorsNote: string[]
 

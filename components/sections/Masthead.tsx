@@ -1,10 +1,11 @@
 import { Suspense } from 'react'
 import Image from 'next/image'
-import SectionFiller from '@/components/SectionFiller'
+import SectionFlag from '@/components/SectionFlag'
+import LineName from '@/components/LineName'
 import WeatherWidget from '@/components/WeatherWidget'
 import MastheadDate from '@/components/MastheadDate'
 import RandomHeadline from '@/components/RandomHeadline'
-import { getMonthYear } from '@/utils/date'
+import { chapters } from '@/lib/chapters'
 
 const DAYS = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY']
 const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER']
@@ -15,18 +16,6 @@ const quickFacts = [
   ['Experience', '7+ years in FinTech'],
   ['Focus', 'Reliable systems & calmer teams'],
   ['Curiosities', 'Photography, books, rabbit holes'],
-]
-
-const index = [
-  { p: '2', t: 'Op-Ed: A Person, Not a Resume' },
-  { p: '3', t: 'Tech Desk: The Stack Report' },
-  { p: '4', t: 'Career Beat: Seven+ Years' },
-  { p: '5', t: 'Lab Report: Self-Hosting & Servers' },
-  { p: '6', t: 'Photo Desk: Patterns & Doors' },
-  { p: '7', t: "Books: This Week's Reads" },
-  { p: '8', t: 'Travel: Stamps in the Passport' },
-  { p: '9', t: 'Off-Duty: Cabinet of Curiosities' },
-  { p: '10', t: 'Classifieds: Hire · Wanted · Lost' },
 ]
 
 const WeatherFallback = () => (
@@ -90,17 +79,20 @@ export default function Masthead() {
       {/* Red + black rule */}
       <div style={{ height: '3px', background: 'var(--accent)', margin: '0' }} />
       <div style={{ height: '1px', background: 'var(--fg)', margin: '0' }} />
+      <SectionFlag id="headline" />
 
       {/* Lead 3-column grid - responsive */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(250px, 1fr) minmax(300px, 2fr) minmax(250px, 1fr)', columnGap: 0, borderBottom: '2px solid var(--fg)' }} className="responsive-grid">
         {/* Left - Today's Index */}
         <div className="section-padding-x section-padding-y" style={{ borderRight: '1px solid rgba(14,14,12,0.2)' }}>
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>Today&apos;s Index</div>
-          {index.map(({ p, t }) => (
-            <div key={p} style={{ display: 'flex', gap: '8px', borderBottom: '1px dotted rgba(14,14,12,0.2)', padding: '6px 0', alignItems: 'baseline' }}>
-              <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(9px, 2vw, 10px)', color: 'var(--accent)', fontWeight: 700, minWidth: '22px', flexShrink: 0 }}>p.{p}</span>
-              <span style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(12px, 2.5vw, 13px)', color: 'var(--fg)', lineHeight: 1.4 }}>{t}</span>
-            </div>
+          {/* Every name ends in "line", and the column lines them up so the rhyme shows */}
+          {chapters.map((c, i) => (
+            <a key={c.id} href={`#${c.id}`} className="index-row">
+              <span className="index-page">p.{i + 1}</span>
+              <span className="index-name"><LineName name={c.name} lineColor="var(--accent)" /></span>
+              <span className="index-what">{c.what}</span>
+            </a>
           ))}
           
           {/* Featured Inside - hidden on mobile */}
@@ -109,10 +101,10 @@ export default function Masthead() {
             
             {/* Tech Feature */}
             <div>
-              <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(9px, 2vw, 10px)', color: 'var(--accent)', fontWeight: 700, marginBottom: '4px' }}>p.3 · Tech</div>
+              <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(9px, 2vw, 10px)', color: 'var(--accent)', fontWeight: 700, marginBottom: '4px' }}>p.3 · Mainline</div>
               <h3 style={{ fontFamily: '"Bodoni Moda", serif', fontSize: 'clamp(14px, 3vw, 16px)', fontWeight: 700, lineHeight: 1.2, color: 'var(--fg)', margin: '0 0 6px' }}>The Stack Report.</h3>
               <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(11px, 2.3vw, 12px)', lineHeight: 1.5, color: 'var(--fg)', margin: '0 0 6px' }}>.NET, gRPC, Redis, YARP. Built by a man who ships first and documents when the fire is out.</p>
-              <a href="#tech" style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textDecoration: 'none', fontStyle: 'italic' }}>Continue reading → p.3</a>
+              <a href="#mainline" style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textDecoration: 'none', fontStyle: 'italic' }}>Continue reading → p.3</a>
             </div>
           </div>
           
@@ -160,7 +152,7 @@ export default function Masthead() {
             </blockquote>
           </div>
           <div style={{ marginTop: '20px', borderTop: '1px solid var(--fg)', paddingTop: '8px', fontFamily: '"Barlow Condensed", sans-serif', fontSize: 'clamp(9px, 2vw, 10px)', color: 'var(--accent)', fontStyle: 'italic' }}>
-            (Continued on Op-Ed, p. 2)
+            (Continued below)
           </div>
         </div>
 
@@ -175,7 +167,7 @@ export default function Masthead() {
           </p>
           {/* Portrait */}
           <div style={{ marginTop: '20px', height: 'clamp(280px, 40vh, 600px)', border: '1px solid rgba(14,14,12,0.2)', overflow: 'hidden', position: 'relative' }}>
-            <Image src="/pr-masthead-still-profes.webp" alt="Prasanna Rajendran, Chennai" fill priority sizes="(max-width: 1023px) 100vw, 33vw" style={{ objectFit: 'cover', objectPosition: 'center 20%', filter: 'grayscale(0.9) sepia(0.45) contrast(1.1) brightness(0.85)' }} />
+            <Image className="np-filter" src="/pr-masthead-still-profes.webp" alt="Prasanna Rajendran, Chennai" fill priority sizes="(max-width: 1023px) 100vw, 33vw" style={{ objectFit: 'cover', objectPosition: 'center 20%' }} />
             <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'linear-gradient(transparent, rgba(14,14,12,0.6))', padding: '12px 8px 6px' }}>
               <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'rgba(244,239,230,0.8)', letterSpacing: '.08em' }}>Chennai · 2024</span>
             </div>
@@ -183,7 +175,6 @@ export default function Masthead() {
         </div>
 
       </div>
-      <SectionFiller watermark="GAZETTE" footnote={`Vol. PR · No. 1 · Chennai Edition · ${getMonthYear()}`} page="1" />
     </header>
   )
 }

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import NpImage from '@/components/NpImage'
 import { ContinuedLink } from '@/components/InsidePage'
+import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import FlightChart, { PassportStamps } from '@/components/visuals/FlightChart'
 import { countries, upcomingCountries } from '@/content/travel'
@@ -50,7 +51,6 @@ export default function Travel({ full = false }: { full?: boolean }) {
     <section id="travel" style={{ borderBottom: '2px solid var(--fg)' }}>
       <style>{`
         /* ── Layout ── */
-        .tv-header { display: flex; justify-content: space-between; align-items: center; }
         .tv-headline-zone {
           display: grid;
           grid-template-columns: 6fr 2fr;
@@ -260,17 +260,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
         }
       `}</style>
 
-      {/* ═══ Section Header ═══ */}
-      <hr className="tv-hr-strong" />
-      <div className="tv-header section-padding-x" style={{ padding: '6px 16px', background: 'var(--fg)', color: 'var(--bg)' }}>
-        <span style={{ fontFamily: condensed, fontSize: '10px', letterSpacing: '.15em', textTransform: 'uppercase', fontWeight: 700 }}>
-          Trails &amp; Borders · The Travel Record
-        </span>
-        <span style={{ fontFamily: condensed, fontSize: '10px', letterSpacing: '.1em' }}>
-          Page 8
-        </span>
-      </div>
-      <hr className="tv-hr-strong" />
+      <SectionFlag id="skyline" />
 
       {/* ═══ Headline Zone ═══ */}
       <div className="tv-headline-zone section-padding-x" style={{ padding: '28px 16px 24px' }}>
@@ -701,7 +691,8 @@ export default function Travel({ full = false }: { full?: boolean }) {
           </div>}
         </div>
       </div>
-      <SectionFiller watermark="TRAVEL" footnote="Vol. PR · No. 1 · Travel · Chennai" page="8" accent="#D4A500" />
+      {/* On the front page the photos follow on the same page, so it closes there */}
+      {full && <SectionFiller id="skyline" />}
 
     </section>
   )

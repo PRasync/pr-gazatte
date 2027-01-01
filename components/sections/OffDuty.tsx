@@ -1,5 +1,6 @@
 import { columns } from '@/content/hobbies.mdx'
 import { ContinuedLink } from '@/components/InsidePage'
+import SectionFlag from '@/components/SectionFlag'
 import SectionFiller from '@/components/SectionFiller'
 import { HobbyArt } from '@/components/visuals/Engravings'
 
@@ -9,7 +10,6 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
   return (
     <section id="hobbies" style={{ borderBottom: '2px solid var(--fg)' }}>
       <style>{`
-        .od-flag { padding: 5px 16px; }
         .od-inner { padding: 20px 16px 28px; }
         .od-headline { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
         .od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--rule); }
@@ -21,11 +21,9 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
         .od-col-right .od-col-item:first-child { flex: 1; border-bottom: 1px solid var(--rule); }
         .od-col-right .od-col-item:last-child { flex: 2; }
         @media (min-width: 640px) {
-          .od-flag { padding: 5px 24px; }
           .od-inner { padding: 28px 24px; }
         }
         @media (min-width: 1024px) {
-          .od-flag { padding: 5px 32px; }
           .od-inner { padding: 28px 32px; }
         }
         @media (max-width: 639px) {
@@ -36,10 +34,7 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
         [data-theme="ink"] .od-col-note { border-top-color: var(--rule) !important; }
       `}</style>
 
-      <div className="od-flag" style={{ background: 'var(--accent)', color: '#F4EFE6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '10px', letterSpacing: '.2em', textTransform: 'uppercase' }}>Off-Duty Desk · Page 9</span>
-        <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '10px' }}>A CABINET OF CURIOSITIES</span>
-      </div>
+      <SectionFlag id="sideline" />
 
       <div className="od-inner">
         <div className="od-headline" style={{ borderBottom: '2px solid var(--fg)', paddingBottom: '12px', marginBottom: '24px' }}>
@@ -78,7 +73,7 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
         </div>
         {!full && <ContinuedLink href="/hobbies">The full cabinet</ContinuedLink>}
       </div>
-      <SectionFiller watermark="HOBBIES" footnote="Vol. PR · No. 1 · Off-Duty · Chennai" page="9" accent="var(--fg)" />
+      <SectionFiller id="sideline" />
 
     </section>
   )

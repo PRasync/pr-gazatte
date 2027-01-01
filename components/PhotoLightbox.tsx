@@ -95,7 +95,7 @@ export default function PhotoLightbox({
 
   const seq = album.sequences[index]
   const src = photoUrl(album.slug, seq, 'full')
-  const filterClass = showOriginal ? 'np-filter-off' : 'np-filter-light'
+  const filterClass = showOriginal ? 'np-filter-off' : ''
 
   return (
     <div

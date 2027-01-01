@@ -1,5 +1,6 @@
 'use client'
 
+import { chapters } from '@/lib/chapters'
 import { getMonthYear } from '@/utils/date'
 import { useEffect, useState, useRef } from 'react'
 
@@ -164,18 +165,8 @@ export default function Footer() {
       <div className="ft-bottom-bar">
         <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--ft-text-mid)', letterSpacing: '.1em' }}>THE PR GAZETTE · EST. 1998</span>
         <div className="ft-nav-links">
-          {[
-            { label: 'Op-Ed',    href: '#op-ed'   },
-            { label: 'Tech',     href: '#tech'     },
-            { label: 'Career',   href: '#career'   },
-            { label: 'Lab',      href: '#lab'      },
-            { label: 'Photos',   href: '#photos'   },
-            { label: 'Books',    href: '#books'    },
-            { label: 'Travel',   href: '#travel'   },
-            { label: 'Off Duty', href: '#hobbies'  },
-            { label: 'Contact',  href: '#contact'  },
-          ].map(({ label, href }) => (
-            <a key={label} href={href} className="ft-nav-link">{label}</a>
+          {chapters.map((c) => (
+            <a key={c.id} href={`#${c.id}`} className="ft-nav-link" title={c.what}>{c.name}</a>
           ))}
         </div>
         <span style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--ft-text-mid)', letterSpacing: '.1em' }}>VOL. I · NO. 1</span>
