@@ -1,3 +1,4 @@
+import { chapters } from '@/lib/chapters'
 /**
  * Woven-cloth banner for the first-visit splash: the front page printed on cloth, blowing in the wind.
  * Uses the same npm `three` the flyover loads, so the browser fetches Three.js once.
@@ -65,16 +66,22 @@ export function startCloth(canvas, THREE) {
         x.fillText("TODAY'S INDEX", C1, 290);
         x.fillRect(C1, 303, CW1, 1.5);
         x.fillStyle = INK; x.font = '15px ' + SERIF;
-        ['Op-Ed: A Person, Not a Resume','Tech Desk: The Stack Report','Career Beat: Seven+ Years','Lab Report: Self-Hosting','Photo Desk: Patterns & Doors','Books: This Week\u2019s Reads'].forEach((t, i) => {
-            x.fillText(t, C1, 328 + i * 27);
+        // Same eight names as the page itself
+        chapters.forEach((ch, i) => {
+            const ly = 328 + i * 22;
+            x.textAlign = 'left';
+            x.font = 'bold 17px ' + SERIF; x.fillText(ch.name, C1, ly);
+            x.font = 'italic 15px ' + SERIF; x.fillText(ch.what, C1 + 112, ly);
+            x.textAlign = 'right'; x.fillText('p. ' + (i + 1), C1 + CW1, ly);
         });
+        x.textAlign = 'left';
         lines(C1, 508, CW1, 9);
 
         // Centre: lead story
         x.fillStyle = INK; x.font = 'bold 37px ' + SERIF;
         x.fillText('Reliable Systems,', C2, 322);
         x.fillText('Calmer Teams, and', C2, 368);
-        x.fillText('Curious Detours.', C2, 414);
+        x.fillText('Side Projects.', C2, 414);
         x.font = 'italic 16px ' + SERIF; x.fillStyle = 'rgba(14,14,12,0.8)';
         x.fillText('Seven years in FinTech, and still asking why.', C2, 462);
         x.fillStyle = INK; x.fillRect(C2, 484, CW2, 1.5);

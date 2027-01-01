@@ -433,7 +433,7 @@ const DISTRICTS = {
       for (let i = 0; i < 7; i++) p.box(-132 + i * 44, 20, 4, 4, 36, C.red, { z: 12 })
       p.face([[-148, 44, 46], [148, 44, 46], [148, -8, 58], [-148, -8, 58]], C.teal, { out: [0, 1, 1] })
       for (let i = 0; i < 7; i++) p.face([[-148 + i * 44, 44, 46.8], [-144 + i * 44, 44, 46.8], [-144 + i * 44, -8, 58.8], [-148 + i * 44, -8, 58.8]], C.cream, { shadow: false, out: [0, 1, 1] })
-      p.board('MAIN LINE', -20, -28, 62, 18, C.ink)
+      p.board('MAINLINE', -20, -28, 62, 18, C.ink)
       p.box(118, -66, 36, 36, 104, C.news)
       p.cyl(118, -66, 26, 30, C.slate, { z: 104, r2: 0, seg: 4 })
       p.roll(118, -47, 84, 12, 2, C.white, { axis: 'y', seg: 18 })
