@@ -876,7 +876,8 @@ a:hover > .photo-frame img, a.photo-frame:hover img, button.photo-frame:hover im
 .pg-album-head p { margin: 0; font: italic 400 15px/1.5 'Source Serif 4', serif; }
 .pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); grid-auto-flow: dense; gap: 12px; }
 .pg-grid li { aspect-ratio: 3 / 4; }
-.pg-grid .pg-wide { grid-column: span 2; aspect-ratio: auto; }
+/* Keeps its own height: on a phone it has a row to itself, with no neighbour to stretch to */
+.pg-grid .pg-wide { grid-column: span 2; aspect-ratio: 14 / 9; align-self: stretch; }
 .pg-grid button { width: 100%; height: 100%; cursor: zoom-in; }
 .pg-grid button > span { position: absolute; left: 7px; bottom: 7px; padding: 3px 7px; background: var(--bg); color: var(--fg); font: 700 12px/1 'Barlow Condensed', sans-serif; }
 
@@ -891,7 +892,7 @@ a:hover > .photo-frame img, a.photo-frame:hover img, button.photo-frame:hover im
   .ps-lead { grid-template-columns: 1fr; gap: 18px; }
   .ps-big-frame { aspect-ratio: 4 / 3; }
   .ps-tiles { grid-template-columns: 1fr 1fr; gap: 16px 12px; }
-  .ps-tiles li:first-child { grid-column: 1 / -1; }
+  .ps-tiles li:first-child { grid-column: span 2; }
   .ps-tiles li:first-child .ps-tile-frame { aspect-ratio: 16 / 10; }
   .ps-dek, .ps-note p { font-size: 16px; }
   .ps-tile-count { font-size: 14px; }
