@@ -12,7 +12,7 @@ export default function FlySection({ id, dek, scene, signs, children }: { id?: C
       data-fly-section=""
       data-section={c ? (c.page > 1 ? c.id : undefined) : 'footer'}
       data-title={c ? c.name : ''}
-      data-kicker={c ? `P.${c.page} · ${c.name}` : 'Colophon'}
+      data-kicker={c ? `P.${c.page} · ${c.name}` : 'Small print'}
       data-dek={dek}
       data-scene={scene}
       data-signs={signs}

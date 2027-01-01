@@ -15,7 +15,7 @@ const quickFacts = [
   ['Location', 'Chennai, India'],
   ['Experience', '7+ years in FinTech'],
   ['Focus', 'Reliable systems & calmer teams'],
-  ['Curiosities', 'Photography, books, rabbit holes'],
+  ['Loves', 'Photography, books, new ideas'],
 ]
 
 const WeatherFallback = () => (
@@ -132,10 +132,10 @@ export default function Masthead() {
           <div>
             <RandomHeadline />
             <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', fontStyle: 'italic', lineHeight: 1.5, color: 'var(--fg)', margin: '0 0 16px', borderBottom: '1px solid rgba(14,14,12,0.15)', paddingBottom: '16px' }}>
-              By day, he leads a FinTech engineering team that moves real money. By night, he ships experiments. On weekends, he chases whatever rabbit hole looks interesting. Same operating system, different tabs.
+              By day, he leads a FinTech engineering team that moves real money. By night, he ships experiments. On weekends, he chases whatever looks interesting. Same operating system, different tabs.
             </p>
             <p className="drop-cap" style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 16px' }}>
-              Prasanna Rajendran has spent seven years inside the machinery of non-banking finance: writing the code, then leading the team that writes it, then calmly putting out the fires when that code meets reality at 3 a.m. He&apos;s the kind of person who fixes the bug before filing the ticket. The one reading RFCs on a Sunday not because anyone asked, but because something felt unfinished. Somewhere around year four, he learned that panic is the least efficient response when things break.
+              Prasanna Rajendran has spent seven years inside the machinery of non-banking finance: writing the code, then leading the team that writes it, then calmly putting out the fires when that code meets reality at 3 a.m. He&apos;s the kind of person who fixes the bug before filing the ticket. The one reading technical papers on a Sunday, not because anyone asked, but because something felt unfinished. Somewhere around year four, he learned that panic never fixes anything.
             </p>
             <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0' }}>
               He keeps a bookshelf that has opinions. He drinks coffee that he has also researched. He has certifications in things most people have not heard of and is quietly working on a few more. None of this is the résumé. All of it is the person.

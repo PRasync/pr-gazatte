@@ -45,10 +45,10 @@ export default function OpEd() {
               It&apos;s the rhythm that matters. The tech beat clicks in keystrokes and caffeine. The lab beat smells like curiosity and the occasional burnt experiment. The production beat: that one I feel in my stomach at 4 a.m. when confidence meets reality.
             </p>
             <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 16px' }}>
-              My days layer like this: architecture in the morning, diplomacy in the afternoon, and midnight tinkering where the best ideas still happen unsupervised. None of these layers are clean. And I&apos;ve stopped pretending they should be.
+              My days layer like this: system design in the morning, people in the afternoon, and side projects at midnight, where the best ideas still happen. None of these layers are clean. And I&apos;ve stopped pretending they should be.
             </p>
             <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: 0 }}>
-              I&apos;ve spent seven-plus years in FinTech engineering, building systems, leading teams, and shipping infrastructure that has to work when it matters. Along the way I picked up photography across nine countries, a growing bookshelf that refuses to stay organized, and an unhealthy tolerance for unsolved problems. This isn&apos;t self-promotion. It&apos;s just the long version of me.
+              I&apos;ve spent seven-plus years in FinTech engineering, building systems, leading teams, and shipping infrastructure that has to work when it matters. Along the way I picked up photography across nine countries, a growing bookshelf that refuses to stay organized, and an unhealthy love for unsolved problems. This isn&apos;t self-promotion. It&apos;s just the long version of me.
             </p>
           </div>
           

@@ -51,7 +51,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
       {/* Subhead strip */}
       <div className="section-padding-x" style={{ borderBottom: '1px solid rgba(14,14,12,0.2)', paddingTop: '8px', paddingBottom: '8px', textAlign: 'center' }}>
         <span style={{ fontFamily: serif, fontSize: 'clamp(12px, 2.5vw, 13px)', fontStyle: 'italic', color: 'var(--fg)' }}>
-          Dispatches from the garage, where things get built, broken, and occasionally shipped
+          Notes from the garage, where things get built, broken, and sometimes shipped
         </span>
       </div>
 
@@ -61,7 +61,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           The <span style={{ color: 'var(--accent)' }}>Lab.</span>
         </Title>
         <p style={{ fontFamily: serif, fontSize: 'clamp(14px, 2.5vw, 19px)', fontStyle: 'italic', lineHeight: 1.45, color: 'var(--fg)', margin: '0 0 20px' }}>
-          Where hypotheses meet hardware. Some experiments ship. Some teach lessons. All were worth it.
+          Where ideas meet machines. Some experiments ship. Some teach lessons. All were worth it.
         </p>
       </div>
 
@@ -71,7 +71,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
         {/* ═══ LEFT — Projects ═══ */}
         <div className="section-padding-x section-padding-y lab-left-col">
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>
-            Field Reports · Active Experiments
+            Projects · What I am building
           </div>
 
           {/* Sub-headline */}
@@ -79,7 +79,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
             <span style={{ color: 'var(--accent)' }}>Built by one.</span><br />Runs in production.
           </h3>
           <p style={{ fontFamily: serif, fontSize: '13px', fontStyle: 'italic', color: 'var(--fg)', margin: '0 0 24px', lineHeight: 1.5 }}>
-            No agency. No team. Just a terminal and a deadline self-imposed.
+            No agency. No team. Just a terminal and a deadline I set myself.
           </p>
 
           {/* Project cards */}
@@ -129,7 +129,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
         {/* ═══ RIGHT — Infrastructure ═══ */}
         <div className="section-padding-x lab-right-col">
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>
-            Infrastructure Dispatch · Always On
+            My own server · Always on
           </div>
 
           <h3 style={{ fontFamily: display, fontSize: '28px', fontWeight: 900, lineHeight: 1.1, letterSpacing: '-0.01em', color: 'var(--fg)', margin: '0 0 4px' }}>
@@ -144,7 +144,7 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           {full && (<>
           {/* Services on duty */}
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--fg)', textTransform: 'uppercase', letterSpacing: '.15em', marginBottom: '16px' }}>
-            Services on Duty
+            What runs on it
           </div>
 
           {services.map((s, i) => (
@@ -177,14 +177,14 @@ export default function LabReport({ full = false }: { full?: boolean }) {
           {/* Infrastructure pull quote */}
           <blockquote style={{ margin: '24px 0 0', padding: '16px 20px', borderTop: '2px solid var(--accent)', borderBottom: '1px solid rgba(193,39,45,0.15)', background: 'rgba(193,39,45,0.04)' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(14px, 1.6vw, 17px)', fontWeight: 700, fontStyle: 'italic', lineHeight: 1.4, color: 'var(--fg)', margin: 0 }}>
-              &ldquo;Every SaaS you replace with your own instance is a subscription cancelled and a skill compounded.&rdquo;
+              &ldquo;Every paid app you replace with your own is one bill less and one skill more.&rdquo;
             </p>
           </blockquote>
 
           {full && (<>
           {/* Backup note */}
           <p style={{ fontFamily: serif, fontSize: '12px', fontStyle: 'italic', lineHeight: 1.65, color: 'var(--sepia)', margin: '16px 0 0' }}>
-            Fully portable. Restore anywhere with tar + docker compose up. Each service independently restorable from OCI backup. Zero third-party data exposure, because that was the whole point.
+            Easy to move. I can bring it back anywhere with tar + docker compose up, one service at a time, from the OCI backup. No other company sees the data, because that was the whole point.
           </p>
           </>)}
         </div>

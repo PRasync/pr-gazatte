@@ -369,7 +369,7 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
             paddingBottom: '16px',
             marginBottom: '20px',
           }}>
-            Ask him anything. His answers trace back to a book he finished, one he&apos;s halfway through, or one he keeps meaning to start. The shelf is a map. This is the legend.
+            Ask him anything. His answers trace back to a book he finished, one he&apos;s halfway through, or one he keeps meaning to start. The shelf is a map, and this page tells you how to read it.
           </p>
 
           {full && (<>
@@ -398,12 +398,12 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
                 He does not read on schedule. He reads the way some people think — in bursts, in margins, in the ten minutes before a meeting where a decent idea might still show up. The book is always somewhere nearby. Sometimes it is open. Sometimes it is just watching.
               </p>
               <p style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', marginBottom: '14px' }}>
-                The habit formed not in school but in the years after, when answers stopped arriving pre-packaged and questions started arriving faster. A book became the cheapest form of a very expensive conversation.
+                The habit formed not in school but in the years after, when answers stopped coming ready-made and questions came faster. A book became the cheapest form of a very expensive conversation.
               </p>
 
               <div className="br-hide-mobile" style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>What gets chosen</div>
               <p className="br-hide-mobile" style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', marginBottom: '12px' }}>
-                The shelf leans non-fiction without being cold. History. Systems. The psychology of decisions. The occasional biography of someone who built something and survived it. Fiction makes a rare appearance — usually when a colleague insists, or when the nonfiction starts sounding too much like itself.
+                The shelf leans non-fiction without being cold. History. Systems. The psychology of decisions. Now and then, the life story of someone who built something and survived it. Fiction is rare. It usually gets in when a colleague insists, or when the non-fiction starts to sound the same.
               </p>
               <div style={{
                 fontFamily: serif,
@@ -424,17 +424,17 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
             <div>
               <div className="br-hide-mobile" style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>What stays</div>
               <p className="br-hide-mobile" style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', marginBottom: '14px' }}>
-                The books that earn a permanent place are not the easiest to finish. They are the ones that left a sentence behind — something that surfaced weeks later in a code review, a retrospective, a late-night architecture discussion where the right framing suddenly mattered.
+                The books that earn a permanent place are not the easiest to finish. They are the ones that left a sentence behind — something that came back weeks later in a code review, a team meeting or a late-night design talk, just when the right words mattered.
               </p>
 
               <div style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>The system</div>
               <p style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify', marginBottom: '14px' }}>
-                There is no colour-coding, no reading tracker, no Goodreads profile updated with military precision. The system is simpler: start, finish if it earns it, remember what matters. Dog-eared pages over highlights — a highlight is for someone else. The folded corner is a private agreement between reader and page.
+                There is no colour-coding, no reading tracker, no Goodreads profile kept perfectly up to date. The system is simpler: start, finish if it earns it, remember what matters. Folded pages over highlights — a highlight is for someone else. A folded corner is a secret between reader and page.
               </p>
 
               <div className="br-hide-mobile" style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>What comes next</div>
               <p className="br-hide-mobile" style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', textAlign: 'justify' }}>
-                Five are waiting. The to-read list is shorter than it has ever been — not because curiosity has narrowed, but because the bar has quietly raised itself. A book earns its place by being mentioned twice by people whose judgment has already proven expensive to ignore.
+                Five are waiting. The to-read list is shorter than it has ever been — not because he is less curious, but because he is harder to please now. A book gets on the list when two people he trusts both mention it.
               </p>
             </div>
           </div>
@@ -443,7 +443,7 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
             <p className="drop-cap" style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 14px' }}>
               He does not read on schedule. He reads the way some people think — in bursts, in margins, in the ten minutes before a meeting where a decent idea might still show up.
             </p>
-            <div style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px' }}>On the nightstand</div>
+            <div style={{ fontFamily: condensed, fontSize: '9px', letterSpacing: '.15em', textTransform: 'uppercase', color: 'var(--accent)', borderBottom: '1px solid var(--accent)', paddingBottom: '4px' }}>Reading now</div>
             <div className="shelf-now">
               {booksData.filter(b => b.status === 'currently-reading').map(book => (
                 <BookRow key={book.id} book={book} hoveredId={hoveredId} onHover={setHoveredId} />
@@ -520,7 +520,7 @@ export default function BooksReview({ full = false }: { full?: boolean }) {
             alignItems: 'baseline',
           }}>
             <span style={{ fontFamily: condensed, fontSize: '10px', letterSpacing: '.2em', textTransform: 'uppercase', fontWeight: 700 }}>
-              Consolidated Reading Record · All Titles
+              The full reading list
             </span>
             <span style={{ fontFamily: serif, fontSize: '9px', fontStyle: 'italic', color: 'var(--sepia)', letterSpacing: '.05em' }}>
               {readCount} finished &nbsp;·&nbsp; {readingCount} in progress &nbsp;·&nbsp; {willReadCount} to read

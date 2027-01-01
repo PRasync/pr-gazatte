@@ -34,7 +34,7 @@ const ART: Record<string, ReactNode> = {
     </>
   ),
   // Mortar, pestle and a sprig of curry leaves
-  'The Palate': (
+  'The Cook': (
     <>
       <path d="M71 58 100 14Q107 8 111 15 113 20 108 24L82 60" fill="var(--bg)" strokeWidth="1.6" />
       <path d="M18 60H102Q100 92 78 100H42Q20 92 18 60Z" fill="var(--bg)" strokeWidth="1.6" />

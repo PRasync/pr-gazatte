@@ -53,7 +53,7 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
                 <div key={col.slug} className="od-col-item">
                   <div style={{ borderBottom: '1px solid var(--fg)', paddingBottom: '10px', marginBottom: '14px' }}>
                     <div style={{ fontFamily: '"Bodoni Moda", serif', fontSize: '18px', fontWeight: 900, color: 'var(--fg)', lineHeight: 1.1, marginBottom: '2px' }}>{col.slug}</div>
-                    <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.12em' }}>Documented Obsession</div>
+                    <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '8px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.12em' }}>A serious hobby</div>
                   </div>
 
                   <div className="od-body">
@@ -71,7 +71,7 @@ export default function OffDuty({ full = false }: { full?: boolean }) {
             </div>
           ))}
         </div>
-        {!full && <ContinuedLink href="/hobbies">The full cabinet</ContinuedLink>}
+        {!full && <ContinuedLink href="/hobbies">All four hobbies</ContinuedLink>}
       </div>
       <SectionFiller id="sideline" />
 

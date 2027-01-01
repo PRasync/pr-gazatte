@@ -10,9 +10,9 @@ const serif = '"Source Serif 4", serif'
 const display = '"Bodoni Moda", serif'
 
 const filingMeta = [
-  ['Entity',   'Chennai FinTech'],
+  ['Company',   'Chennai FinTech'],
   ['Period',   'Jun 2019 – Present'],
-  ['Position', 'Proj Manager, Dev'],
+  ['Role', 'Proj Manager, Dev'],
   ['Filed by', 'Prasanna R.'],
 ]
 
@@ -20,8 +20,8 @@ const pullQuote = 'Promoted to manager. Git blame still points to me.'
 
 const editorial = [
   'From the outside, the titles suggest management. The work tells a different story.',
-  'Most careers have a shape. A beginning, a comfortable middle, a tidy arc toward seniority. This one does not. What looks like a single employer and a clean timeline is, on closer inspection, three different jobs — each demanding a different brain — run in sequence at the same address.',
-  'The software engineer who taught himself the discipline of test-driven development is the same person now accountable for eight others doing the same. The distance between those two points is not measured in years, but in judgment calls made under pressure.',
+  'Most careers have a shape. A beginning, a comfortable middle, a tidy climb to the top. This one does not. What looks like a single employer and a clean timeline is, if you look closely, three different jobs, each needing a different brain, one after another at the same address.',
+  'The software engineer who taught himself the discipline of test-driven development is the same person now accountable for eight others doing the same. The gap between those two points is not years. It is hard decisions made under pressure.',
 ]
 
 // The front page lists the roles; /career adds the story behind each one (`full`).
@@ -71,7 +71,7 @@ export default function BusinessPages({ full = false }: { full?: boolean }) {
         <div className="section-padding-x section-padding-y" style={{ borderRight: '1px solid rgba(14,14,12,0.2)', display: 'flex', flexDirection: 'column' }}>
 
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>
-            Annual Report · FY 2019–Present
+            The career page · 2019 to today
           </div>
 
           {full && (<>
@@ -129,7 +129,7 @@ export default function BusinessPages({ full = false }: { full?: boolean }) {
           <div style={{ height: '2px', background: 'var(--fg)', marginBottom: '20px' }} />
 
           <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '24px' }}>
-            Consolidated Statement of Experience · Retrospective 2019 – Present
+            My career so far · 2019 to today
           </div>
 
           <div style={{ position: 'relative' }}>

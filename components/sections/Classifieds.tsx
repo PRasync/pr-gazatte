@@ -8,17 +8,17 @@ import SectionFiller from '@/components/SectionFiller'
 import { track } from '@/lib/analytics'
 
 const contacts = [
-  { label: 'Primary Wire', value: 'hello@prasannar.com',      href: 'mailto:hello@prasannar.com',                primary: true  },
+  { label: 'Email', value: 'hello@prasannar.com',      href: 'mailto:hello@prasannar.com',                primary: true  },
   { label: 'LinkedIn',     value: '/in/rajendranprasanna',    href: 'https://linkedin.com/in/rajendranprasanna', primary: false },
   { label: 'GitHub',       value: '@PRasync',              href: 'https://github.com/PRasync',             primary: false },
   { label: 'Instagram',    value: '@prasanna.it.seems',       href: 'https://instagram.com/prasanna.it.seems',  primary: false },
 ]
 
 const fieldReport = [
-  ['Station',   'Chennai, India'],
+  ['Based in', 'Chennai, India'],
   ['Timezone',  'IST · UTC +5:30'],
   ['Languages', 'English, Tamil, Hindi, Telugu'],
-  ['On File',   '7+ years, FinTech'],
+  ['Experience', '7+ years, FinTech'],
 ]
 
 const condensed = '"Barlow Condensed", sans-serif'
@@ -262,18 +262,18 @@ export default function Classifieds() {
           <div className="cl-col1">
             <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>From the Desk</div>
             <h3 style={{ fontFamily: display, fontSize: 'clamp(24px, 5vw, 36px)', fontWeight: 900, lineHeight: 1.05, letterSpacing: '-0.02em', color: 'var(--fg)', margin: '0 0 20px' }}>
-              The desk is open.<br /><span style={{ color: 'var(--accent)' }}>File your dispatch.</span>
+              The desk is open.<br /><span style={{ color: 'var(--accent)' }}>Write to me.</span>
             </h3>
             <blockquote style={{ margin: 0, padding: 'clamp(12px, 2.5vw, 14px) clamp(14px, 3vw, 16px)', borderTop: '2px solid var(--accent)', borderBottom: '1px solid rgba(193,39,45,0.15)', background: 'rgba(193,39,45,0.04)' }}>
               <p style={{ fontFamily: serif, fontSize: 'clamp(13px, 2.5vw, 13.5px)', lineHeight: 1.7, fontStyle: 'italic', color: 'var(--fg)', margin: '0 0 10px' }}>
-                &ldquo;Prasanna Rajendran does not have a dramatic origin story. No garage startup, no dropout mythology. Just a man in Chennai who got very good at one thing, then quietly got good at several others.&rdquo;
+                &ldquo;Prasanna Rajendran does not have a dramatic story. No garage startup, no college dropout legend. Just a man in Chennai who got very good at one thing, then quietly got good at several others.&rdquo;
               </p>
               <div style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.12em', marginTop: '10px' }}>The Editor</div>
             </blockquote>
             <div style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '7px' }}>
               <div style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#2a7a3b', flexShrink: 0 }} />
               <div style={{ fontFamily: condensed, fontSize: '9px', color: '#2a7a3b', fontWeight: 700, letterSpacing: '.06em', lineHeight: 1.5 }}>
-                ON ASSIGNMENT &nbsp;·&nbsp; <span style={{ color: 'var(--sepia)', fontWeight: 400 }}>Open to distinguished opportunities</span>
+                AT WORK &nbsp;·&nbsp; <span style={{ color: 'var(--sepia)', fontWeight: 400 }}>Open to good opportunities</span>
               </div>
             </div>
             <PostageStamp />
@@ -305,7 +305,7 @@ export default function Classifieds() {
 
               {/* Field Report */}
               <div>
-                <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>Field Report</div>
+                <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '16px' }}>Quick Facts</div>
                 {fieldReport.map(([k, v]) => (
                   <div key={k} className="cl-status-row">
                     <span style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.08em' }}>{k}</span>
@@ -333,17 +333,17 @@ export default function Classifieds() {
                   <span style={{ fontFamily: condensed, fontSize: '10px', fontWeight: 700, color: 'var(--fg)', textTransform: 'uppercase', letterSpacing: '.15em' }}>The PR Gazette</span>
                   <span style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--sepia)', letterSpacing: '.1em' }}>FORM E-01</span>
                 </div>
-                <div style={{ fontFamily: condensed, fontSize: '7px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.14em' }}>Editorial Correspondence</div>
+                <div style={{ fontFamily: condensed, fontSize: '7px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.14em' }}>Letter to the editor</div>
               </div>
 
               {status === 'sent' ? (
                 <div className="cl-form-body" style={{ textAlign: 'center' }}>
-                  <div className="cl-stamp">TRANSMITTED</div>
+                  <div className="cl-stamp">SENT</div>
                   <p style={{ fontFamily: serif, fontSize: '12.5px', lineHeight: 1.65, color: 'var(--fg)', fontStyle: 'italic', margin: '0 0 10px' }}>
-                    Dispatch received. The editor will be in touch.
+                    Got it. I will write back soon.
                   </p>
                   <p style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--sepia)', textTransform: 'uppercase', letterSpacing: '.1em', lineHeight: 1.8, margin: '0' }}>
-                    Direct wire:{' '}
+                    Or email me:{' '}
                     <a href="mailto:hello@prasannar.com" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
                       hello@prasannar.com
                     </a>
@@ -429,13 +429,13 @@ export default function Classifieds() {
 
                     {status === 'error' && (
                       <div style={{ fontFamily: condensed, fontSize: '8px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '10px', textAlign: 'center' }}>
-                        ✕ Transmission failed — try again or write directly to{' '}
+                        ✕ That did not send. Try again, or write to{' '}
                         <a href="mailto:hello@prasannar.com" style={{ color: 'var(--accent)' }}>hello@prasannar.com</a>
                       </div>
                     )}
 
                     <button type="submit" className="cl-submit" disabled={status === 'sending'} style={{ opacity: status === 'sending' ? 0.6 : 1 }}>
-                      {status === 'sending' ? 'Transmitting…' : 'Write to the Editor'}
+                      {status === 'sending' ? 'Sending…' : 'Write to the Editor'}
                     </button>
                   </form>
                 </div>

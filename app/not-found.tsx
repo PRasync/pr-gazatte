@@ -24,7 +24,7 @@ export default function NotFound() {
           Stop the presses.
         </h1>
         <p style={{ fontFamily: '"Source Serif 4", serif', fontSize: 'clamp(17px, 2.4vw, 20px)', fontStyle: 'italic', lineHeight: 1.5, color: 'var(--fg)', margin: '0 0 32px' }}>
-          This page was never printed. The link may be old, or the typesetter had a long night.
+          This page was never printed. The link may be old, or the printer had a long night.
         </p>
         <div style={{ borderTop: '2px solid var(--fg)', borderBottom: '1px solid var(--fg)', padding: '14px 0', display: 'flex', justifyContent: 'center', gap: '28px', flexWrap: 'wrap' }}>
           <Link href="/" style={{ ...label, fontSize: '13px', fontWeight: 700, color: 'var(--fg)', textDecoration: 'none' }}>

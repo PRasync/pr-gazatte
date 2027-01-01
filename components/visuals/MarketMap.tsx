@@ -94,7 +94,7 @@ export function CuriosityDial() {
   return (
     <figure className="dial" style={{ margin: '20px 0 0' }}>
       <div style={{ fontFamily: '"Barlow Condensed", sans-serif', fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '14px' }}>Curiosity Index</div>
-      <svg viewBox="0 0 200 122" role="img" aria-label="Dial pointing at the far end: relentless" style={{ width: '100%', maxWidth: '260px', display: 'block', margin: '0 auto', color: 'var(--fg)' }}>
+      <svg viewBox="0 0 200 122" role="img" aria-label="Dial pointing at the far end: non-stop" style={{ width: '100%', maxWidth: '260px', display: 'block', margin: '0 auto', color: 'var(--fg)' }}>
         {[0, 1, 2, 3, 4].map((i) => (
           <path key={i} d={`M${at(i * 36 + 1, 84)}A84 84 0 0 1 ${at(i * 36 + 35, 84)}`} fill="none" stroke={i === 4 ? 'var(--accent)' : 'currentColor'} strokeOpacity={i === 4 ? 1 : 0.15 + i * 0.13} strokeWidth="16" />
         ))}
@@ -103,7 +103,7 @@ export function CuriosityDial() {
         <circle cx="100" cy="100" r="7" fill="currentColor" />
         <circle cx="100" cy="100" r="2.5" fill="var(--bg)" />
         <text x="16" y="118" fontSize="9" textAnchor="middle" fill="currentColor" style={{ fontFamily: '"Barlow Condensed", sans-serif' }}>MILD</text>
-        <text x="172" y="118" fontSize="9" textAnchor="middle" fill="var(--accent)" fontWeight="700" style={{ fontFamily: '"Barlow Condensed", sans-serif' }}>RELENTLESS</text>
+        <text x="172" y="118" fontSize="9" textAnchor="middle" fill="var(--accent)" fontWeight="700" style={{ fontFamily: '"Barlow Condensed", sans-serif' }}>NON-STOP</text>
       </svg>
     </figure>
   )

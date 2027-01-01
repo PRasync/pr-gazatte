@@ -249,21 +249,21 @@ export default function TechDesk({ full = false }: { full?: boolean }) {
             The <span style={{ color: 'var(--accent)' }}>Stack</span><br />Report.
           </Title>
           <p style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 24px'}}>
-            React hit a new high this quarter, .NET Core & Microservices holds steady in enterprise. Golang opened a learning position.
+            React hit a new high this quarter, .NET Core & Microservices holds steady at work. Golang just joined the list, still learning.
           </p>
 
           <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.15em', borderBottom: '1px solid var(--accent)', paddingBottom: '4px', marginBottom: '12px' }}>Analyst&apos;s Note</div>
           <p style={{ fontFamily: serif, fontSize: '13px', lineHeight: 1.7, color: 'var(--fg)', margin: '0 0 24px' }}>
-            &ldquo;The portfolio skews deep over broad, but these IPO positions signal infrastructure-level ambition. Rare. Durable. Currently undervalued by the market.&rdquo;
+            &ldquo;This portfolio goes deep, not wide. But the new IPOs show big plans. Rare. Built to last. And still cheap at this price.&rdquo;
           </p>
 
           <div className="hide-mobile" style={{ border: '1px solid var(--fg)', padding: '12px 14px', background: 'rgba(14,14,12,0.03)' }}>
             <div style={{ fontFamily: condensed, fontSize: '9px', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: '8px' }}>Trading Guide</div>
             {[
-              { sym: '▲', label: 'Blue Chip — Expert, production-proven', color: '#2a7a3b', swatch: 'expert' },
-              { sym: '◆', label: 'Large Cap — Advanced, battle-tested', color: 'var(--fg)', swatch: '' },
-              { sym: '●', label: 'Mid Cap — Intermediate, shipped code', color: 'var(--fg)', swatch: 'intermediate' },
-              { sym: '★', label: 'IPO — Learning, active new position', color: 'var(--accent)', swatch: 'learning' },
+              { sym: '▲', label: 'Blue Chip — Expert, used at work for years', color: '#2a7a3b', swatch: 'expert' },
+              { sym: '◆', label: 'Large Cap — Advanced, tested under load', color: 'var(--fg)', swatch: '' },
+              { sym: '●', label: 'Mid Cap — Intermediate, used in real projects', color: 'var(--fg)', swatch: 'intermediate' },
+              { sym: '★', label: 'IPO — Learning right now', color: 'var(--accent)', swatch: 'learning' },
             ].filter(({ swatch }) => full || swatch).map(({ sym, label, color, swatch }) => (
               <div key={sym} style={{ display: 'flex', gap: '8px', marginBottom: '5px', alignItems: 'center' }}>
                 {full
@@ -358,7 +358,7 @@ export default function TechDesk({ full = false }: { full?: boolean }) {
           {full && (<>
           <div className="hide-mobile" style={{ marginTop: '12px', border: '1px solid rgba(14,14,12,0.15)', padding: '10px 12px', background: 'rgba(14,14,12,0.02)' }}>
             <p style={{ fontFamily: serif, fontSize: 'clamp(11px, 2.2vw, 12px)', color: 'var(--sepia)', lineHeight: 1.65, letterSpacing: 0, textAlign: 'justify', margin: 0 }}>
-              PR Stack Exchange operates 24/7. All prices are fictional and reflect proficiency, not financial advice. Past performance in production is indicative of future results.
+              PR Stack Exchange operates 24/7. All prices are made up. They show skill level, not money advice. Past work is a good sign of future work.
             </p>
           </div>
           </>)}

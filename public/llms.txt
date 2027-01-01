@@ -8,16 +8,18 @@ Focus areas: software engineering, project management, FinTech, TypeScript, .NET
 
 ## Sections of the page
 
-- [Op-Ed](https://prasannar.com/#op-ed): who he is, in his own words
-- [Tech Desk](https://prasannar.com/#tech): the stack he works with
-- [Career](https://prasannar.com/#career): roles and timeline
-- [Lab](https://prasannar.com/#lab): side projects and self-hosted services
-- [Photos](https://prasannar.com/#photos), [Books](https://prasannar.com/#books), [Travel](https://prasannar.com/#travel), [Hobbies](https://prasannar.com/#hobbies)
-- [Contact](https://prasannar.com/#contact)
+- [Headline](https://prasannar.com/#headline): who he is, in his own words
+- [Timeline](https://prasannar.com/#timeline): career, roles and dates
+- [Mainline](https://prasannar.com/#mainline): skills and the stack he works with
+- [Skyline](https://prasannar.com/#skyline): travel and photos
+- [Storyline](https://prasannar.com/#storyline): books
+- [Pipeline](https://prasannar.com/#pipeline): side projects and self-hosted services
+- [Sideline](https://prasannar.com/#sideline): hobbies
+- [Hotline](https://prasannar.com/#hotline): contact
 
 ## Full pages
 
-- [Career](https://prasannar.com/career), [Tech stack](https://prasannar.com/stack), [Books](https://prasannar.com/books), [Travel](https://prasannar.com/travel), [Hobbies](https://prasannar.com/hobbies)
+- [Career](https://prasannar.com/career), [Tech stack](https://prasannar.com/stack), [Books](https://prasannar.com/books), [Travel](https://prasannar.com/travel), [Photos](https://prasannar.com/photos), [Hobbies](https://prasannar.com/hobbies)
 
 ## Projects
 

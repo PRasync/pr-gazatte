@@ -299,7 +299,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
       {full && <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(14,14,12,0.03)', borderTop: '1px solid rgba(14,14,12,0.15)', borderBottom: '1px solid rgba(14,14,12,0.15)', padding: '12px 16px' }}>
         <span style={{ fontFamily: condensed, fontSize: '20px', color: 'var(--accent)', lineHeight: 1, flexShrink: 0 }}>&ldquo;</span>
         <p style={{ fontFamily: serif, fontSize: '13px', fontStyle: 'italic', lineHeight: 1.6, color: 'var(--fg)', margin: 0, opacity: 0.85 }}>
-          Nine countries across two continents — two more on the horizon for 2026. The count is not the point. But it keeps growing anyway.
+          Nine countries across two continents — two more planned for 2026. The count is not the point. But it keeps growing anyway.
         </p>
         <span style={{ fontFamily: condensed, fontSize: '20px', color: 'var(--accent)', lineHeight: 1, flexShrink: 0, alignSelf: 'flex-end' }}>&rdquo;</span>
       </div>}
@@ -344,7 +344,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             margin: '0 0 12px',
             textAlign: 'justify',
           }}>
-            He travels alone. Not out of preference for solitude — though he&apos;ll admit he doesn&apos;t mind it — but because solo travel is the only format that forces genuine decisions. Every wrong turn is his. Every right one too. The discomfort of not knowing the language, not knowing the exit, not knowing what that dish actually is — that&apos;s not a bug in the experience. That&apos;s the experience.
+            He travels alone. Not because he likes being alone, though he&apos;ll admit he doesn&apos;t mind it, but because travelling alone is the only way that makes you decide for yourself. Every wrong turn is his. Every right one too. The discomfort of not knowing the language, not knowing the exit, not knowing what that dish actually is — that&apos;s not a bug in the experience. That&apos;s the experience.
           </p>
           <p style={{
             fontFamily: serif,
@@ -354,7 +354,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             margin: '0 0 16px',
             textAlign: 'justify',
           }}>
-            Nine countries across five years. The pace is not frantic. He&apos;s not chasing a number. But the number keeps growing anyway, quietly, the way good habits do.
+            Nine countries across five years. He is in no hurry. He&apos;s not chasing a number. But the number keeps growing anyway, quietly, the way good habits do.
           </p>
 
           {/* Pull quote */}
@@ -368,7 +368,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
               margin: 0,
               textAlign: 'center',
             }}>
-              &ldquo;The passport fills up the same way the bookshelf does — one deliberate choice at a time.&rdquo;
+              &ldquo;The passport fills up the same way the bookshelf does — one careful choice at a time.&rdquo;
             </p>
           </div>
         </div>
@@ -394,7 +394,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             margin: '0 0 12px',
             textAlign: 'justify',
           }}>
-            The approach is mid-range and curious. Not backpacker-spartan, not resort-comfortable. He books a decent place to sleep, leaves the days open, and lets the city decide what happens next. Street food over restaurant menus. Public transit over taxis. Conversations over itineraries.
+            Not too cheap, not too fancy, always curious. He books a decent place to sleep, leaves the days open, and lets the city decide what happens next. Street food over restaurant menus. Public transit over taxis. Conversations over plans.
           </p>
           <p style={{
             fontFamily: serif,
@@ -404,7 +404,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             margin: '0 0 12px',
             textAlign: 'justify',
           }}>
-            Europe came in a single sweep — five countries, one route, one summer. Asia arrived in fragments: Singapore first, crisp and efficient; Sri Lanka next, slower, louder, warmer in every sense of the word.
+            Europe came in one go — five countries, one route, one summer. Asia came in pieces: Singapore first, clean and quick; Sri Lanka next, slower, louder, warmer in every sense of the word.
           </p>
           <p style={{
             fontFamily: serif,
@@ -414,11 +414,11 @@ export default function Travel({ full = false }: { full?: boolean }) {
             margin: 0,
             textAlign: 'justify',
           }}>
-            Each country left something behind. Not souvenirs. Something less packable — a reference point, a new unit of measurement for what normal can look like.
+            Each country left something behind. Not souvenirs. Something you can&apos;t pack: a new idea of what normal can look like.
           </p>
         </div>
 
-        {/* Col 4 — Dispatches Filed */}
+        {/* Col 4 — Countries so far */}
         <div style={{ padding: '20px 20px' }}>
           <div style={{
             fontFamily: condensed,
@@ -429,7 +429,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             borderBottom: '1px solid rgba(14,14,12,0.2)',
             paddingBottom: '4px',
           }}>
-            Dispatches Filed
+            Countries so far
           </div>
 
           {countries.map((c, i) => (
@@ -490,7 +490,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             </figure>
             <figure>
               <div className="fc-wrap"><FlightChart visited={countries} planned={upcomingCountries} active={active.code} onPick={handleDotClick} /></div>
-              <figcaption style={{ color: 'var(--sepia)' }}>Flight chart. Every route starts in Chennai; dotted red is still a plan.</figcaption>
+              <figcaption style={{ color: 'var(--sepia)' }}>Flight map. Every route starts in Chennai; dotted red is still a plan.</figcaption>
             </figure>
           </div>
 
@@ -610,7 +610,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
             color: 'var(--fg)',
             margin: '0 0 16px',
           }}>
-            Two countries confirmed in his mind. The tickets may not exist yet. The intent does.
+            Two countries confirmed in his mind. The tickets may not exist yet. The plan does.
           </p>
 
           {/* Upcoming country cards */}
@@ -686,7 +686,7 @@ export default function Travel({ full = false }: { full?: boolean }) {
               color: 'var(--fg)',
               margin: 0,
             }}>
-              The list after these two is unwritten. He prefers it that way. A blank itinerary is the most honest kind.
+              The list after these two is unwritten. He prefers it that way. A blank plan is the most honest kind.
             </p>
           </div>}
         </div>

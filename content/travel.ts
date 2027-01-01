@@ -12,7 +12,7 @@ export const countries: Country[] = [
     code: 'LK',
     year: '2022',
     region: 'South Asia',
-    body: "The trip that started it all — or at least recalibrated it. Sri Lanka hit differently: the roads narrow, the people wide open, the food demanding full attention. He arrived curious and left something closer to converted. The temples weren't the highlight. A roadside kottu at midnight was.",
+    body: "The trip that started it all — or at least changed it. Sri Lanka hit differently: the roads narrow, the people wide open, the food demanding full attention. He arrived curious and left something closer to converted. The temples weren't the highlight. A roadside kottu at midnight was.",
   },
   {
     name: 'Singapore',
