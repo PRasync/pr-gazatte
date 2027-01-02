@@ -215,8 +215,8 @@
 .fly-title-lift {
   display: grid;
   transform-style: preserve-3d;
-  transform-origin: 50% 100%;
-  transform: translateZ(calc(1px + var(--lift, 0) * 180px)) rotateX(calc(var(--tilt) * -0.88 * var(--lift, 0)))
+  /* --at and --up come from poseRaised in engine.js: toward the eye, never over the print around it */
+  transform: translate3d(var(--at, 0, 0, 1px)) rotateX(var(--up, 0deg))
     rotateY(calc(var(--hx, 0) * 7deg)) rotateX(calc(var(--hy, 0) * -7deg));
 }
 .fly-title-lift > * { grid-area: 1 / 1; }
@@ -229,6 +229,10 @@
   backface-visibility: hidden;
 }
 .fly-title-paper > * { margin: 0 !important; }
+/* Headlines with print right up against them get a little air on the 3D page, so they can rise */
+.fly-sheet [data-section='mainline'] h2 { margin-block: 20px 34px !important; }
+.fly-sheet [data-section='timeline'] h2 { margin-bottom: 22px !important; }
+.fly-sheet [data-section='storyline'] h2 { margin-block: 12px 20px !important; }
 /* Paper thickness: slices behind the cut */
 .fly-title-edge {
   display: block;
@@ -239,7 +243,7 @@
 .fly-title-shadow {
   position: absolute;
   inset: 0;
-  transform: translateZ(0.8px) translateY(calc(var(--lift, 0) * 26px)) scale(calc(1 + var(--lift, 0) * 0.06));
+  transform: translateZ(0.8px) translateY(calc(var(--lift, 0) * 14px));
   background: rgba(0, 0, 0, 0.5);
   filter: blur(22px);
   opacity: calc(var(--tf, 0) * var(--lift, 0) * 0.32);
@@ -253,10 +257,9 @@
 .fly-feature-lift {
   position: absolute;
   inset: 0;
-  transform-origin: 50% 100%;
-  /* Hovers up toward you and turns a little, like a print peeling off the page */
-  transform: translateZ(calc(1px + var(--lift, 0) * 110px)) rotateX(calc(var(--tilt) * -0.38 * var(--lift, 0)))
-    rotateY(calc(var(--sx, 1) * var(--lift, 0) * 6deg)) rotateY(calc(var(--hx, 0) * 7deg)) rotateX(calc(var(--hy, 0) * -7deg));
+  /* Hovers up toward you and turns a little, like a print peeling off the page (see poseRaised) */
+  transform: translate3d(var(--at, 0, 0, 1px)) rotateX(var(--up, 0deg))
+    rotateY(calc(var(--sx, 1) * var(--turn, 0) * 6deg)) rotateY(calc(var(--hx, 0) * 7deg)) rotateX(calc(var(--hy, 0) * -7deg));
   opacity: calc(var(--tf, 0) * min(1, var(--lift, 0) * 4));
   backface-visibility: hidden;
 }
@@ -314,8 +317,7 @@
 .fly-noworld .fly-world { background: radial-gradient(ellipse at 50% 30%, #1d1a16, #0e0e0c 70%); }
 
 @media (max-width: 759px) {
-
-  .fly-title-lift { transform: translateZ(calc(1px + var(--lift, 0) * 80px)) rotateX(calc(var(--tilt) * -0.82 * var(--lift, 0))); }
+  .fly-sheet [data-section] h2 { margin-block: 12px 16px !important; }
   .fly-ruler-num, .fly-ruler-sec { max-width: 120px; font-size: 10px; }
 
   /* Each page is its own sheet, with a gap above it where the table and a drawing show through.

@@ -277,6 +277,25 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     if (!up) hoverReset(wrap)
   }
 
+  /** The print nearest to `box` on each side, so a raised copy knows how far it may grow. */
+  function roomAround(box, node, sec) {
+    const room = { t: 99, b: 99, l: 99, r: 99 }
+    sec.print ??= [...sec.node.querySelectorAll('*')].filter((n) => n.matches('img, .chapter-flag') || [...n.childNodes].some((c) => c.nodeType === 3 && c.nodeValue.trim())).map((n) => ({ n, q: offsetIn(n, sheet) })).filter(({ q }) => q.w > 2 && q.h > 2)
+    for (const { n, q } of sec.print) {
+      if (node.contains(n) || n.contains(node)) continue
+      const across = q.x < box.x + box.w && q.x + q.w > box.x
+      const level = q.y < box.y + box.h && q.y + q.h > box.y
+      const over = box.y - q.y - q.h
+      const under = q.y - box.y - box.h
+      if (across && over > -8) room.t = Math.min(room.t, over)
+      else if (across && under > -8) room.b = Math.min(room.b, under)
+      else if (level && q.x + q.w <= box.x + 4) room.l = Math.min(room.l, box.x - q.x - q.w)
+      else if (level && q.x >= box.x + box.w - 4) room.r = Math.min(room.r, q.x - box.x - box.w)
+    }
+    for (const k in room) room[k] = clamp(room[k] - 3, 0, 40)
+    return room
+  }
+
   function buildBed() {
     const { W, H, sections, calm } = state
     bed.innerHTML = ''
@@ -327,7 +346,9 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         // Light headline type (set on a dark band) gets dark paper so it stays readable
         const rgb = (getComputedStyle(head).color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number)
         const light = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.6
-        t.style.cssText = `left:${r.x - pad}px;top:${r.y - pad}px;width:${r.w + pad * 2}px;--pad:${pad}px;--c:${sec.ink};--lift:0${light ? ';--paper:#0e0e0c' : ''}`
+        const room = roomAround(r, head, sec)
+        const edge = { t: Math.min(pad, room.t), b: Math.min(pad, room.b), l: Math.min(pad, room.l), r: Math.min(pad, room.r) }
+        t.style.cssText = `left:${r.x - edge.l}px;top:${r.y - edge.t}px;width:${r.w + edge.l + edge.r}px;--pad:${edge.t}px ${edge.r}px ${edge.b}px ${edge.l}px;--c:${sec.ink};--lift:0${light ? ';--paper:#0e0e0c' : ''}`
         const layers = calm ? 2 : 4
         let edgesHtml = ''
         for (let k = layers; k >= 1; k--) edgesHtml += `<i class="fly-title-edge" style="--k:${k}"></i>`
@@ -340,6 +361,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         copy.style.opacity = ''
         t.querySelector('.fly-title-paper').appendChild(copy)
         sec.titleEl = t
+        sec.rise = { r, room, edge, far: calm ? 70 : 150, stand: 0.88 }
         sec.headEl = head
         hoverTilt(t, `${sectionName(sec)}:title`)
       }
@@ -372,7 +394,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
           copy.style.height = f.r.h + 'px'
           copy.style.opacity = '1'
           wrap.lastChild.appendChild(copy)
-          sec.features.push({ wrap, orig: f.n, y: f.r.y, h: f.r.h, r: f.r, sx: left ? -1 : 1, lift: -1 })
+          const rim = 6
+          sec.features.push({ wrap, orig: f.n, y: f.r.y, h: f.r.h, r: f.r, sx: left ? -1 : 1, lift: -1, rise: { r: f.r, room: roomAround(f.r, f.n, sec), edge: { t: rim, b: rim, l: rim, r: rim }, far: 110, stand: 0.38, turn: ((left ? -1 : 1) * 6 * Math.PI) / 180 } })
           hoverTilt(wrap, `${sectionName(sec)}:${f.kind}`)
         }
       }
@@ -630,12 +653,78 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     return smooth((vh * 0.55 - d) / (vh * 0.35)) * (1 - smooth((-d - h - vh * 0.15) / (vh * 0.4)))
   }
 
-  function updateLifts() {
+  /**
+   * Where a raised copy goes. It comes straight toward the eye, so it stays over its own place on
+   * the page, and it stands up a little. Both make it look bigger, so it only rises as far as the
+   * free space around it allows: a raised title or photo never covers the print next to it.
+   */
+  function poseRaised(wrap, rise, lift, g) {
+    const { r, room, edge, far, stand, turn = 0 } = rise
+    const back = state.P + g.pull
+    const lean = (g.tilt * Math.PI) / 180
+    const ex = state.W / 2 - g.dx
+    const ey = state.s + g.R + back * Math.sin(lean)
+    const ez = back * Math.cos(lean)
+    const hw = (r.w + edge.l + edge.r) / 2
+    const hh = (r.h + edge.t + edge.b) / 2
+    const mx = r.x + r.w / 2
+    const my = r.y + r.h / 2
+    // Raised by k, over the page point (cx, cy): its own centre, and how far its shadow from the eye reaches on the page
+    const put = (k, cx, cy) => {
+      const t = (far * k) / Math.hypot(ex - cx, ey - cy, ez)
+      const at = [cx + (ex - cx) * t, cy + (ey - cy) * t, 1 + ez * t]
+      const a = lean * stand * k
+      const b = turn * k
+      const reach = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 }
+      for (const [sx, sy] of [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]]) {
+        // The same turns as the CSS: rotateX(-a) rotateY(b)
+        const z0 = -sx * Math.sin(b)
+        const x = at[0] + sx * Math.cos(b)
+        const y = at[1] + sy * Math.cos(a) + z0 * Math.sin(a)
+        const z = at[2] - sy * Math.sin(a) + z0 * Math.cos(a)
+        const q = ez / Math.max(1, ez - z)
+        const px = ex + (x - ex) * q
+        const py = ey + (y - ey) * q
+        reach.l = Math.min(reach.l, px)
+        reach.r = Math.max(reach.r, px)
+        reach.t = Math.min(reach.t, py)
+        reach.b = Math.max(reach.b, py)
+      }
+      return { at, l: r.x - reach.l, r: reach.r - r.x - r.w, t: r.y - reach.t, b: reach.b - r.y - r.h }
+    }
+    const fits = (k) => {
+      const p = put(k, mx, my)
+      return p.l + p.r <= room.l + room.r + 0.5 && p.t + p.b <= room.t + room.b + 0.5
+    }
+    let k = lift
+    if (!fits(k)) {
+      let [lo, hi] = [0, k]
+      for (let i = 0; i < 9; i++) {
+        const m = (lo + hi) / 2
+        if (fits(m)) lo = m
+        else hi = m
+      }
+      k = lo
+    }
+    // Slide it toward the freer side, so each side gets its fair share of the space
+    const p0 = put(k, mx, my)
+    const share = (one, other, free, freeOther) => (free + freeOther > 0 ? ((one + other) * free) / (free + freeOther) : one)
+    const { at } = put(k, mx + p0.l - share(p0.l, p0.r, room.l, room.r), my + p0.t - share(p0.t, p0.b, room.t, room.b))
+    rise.at = [at[0] - r.x - (r.w + edge.r - edge.l) / 2, at[1] - r.y - (r.h + edge.b - edge.t) / 2, at[2]]
+    rise.up = g.tilt * stand * k
+    rise.k = k
+    wrap.style.setProperty('--at', rise.at.map((v) => v.toFixed(1) + 'px').join(','))
+    wrap.style.setProperty('--up', -rise.up.toFixed(2) + 'deg')
+    wrap.style.setProperty('--turn', k.toFixed(3))
+  }
+
+  function updateLifts(g) {
     // The original's fade also depends on tiltF, so a change in either one must update it
     const tf = state.tiltF
     for (const sec of state.sections) {
       for (const f of sec.features || []) {
         const l = tf > 0.001 ? liftAt(f.y, f.h) : 0
+        if (l > 0.002) poseRaised(f.wrap, f.rise, l, g)
         if (Math.abs(l - f.lift) < 0.003 && Math.abs(tf - (f.tf ?? -1)) < 0.003) continue
         f.lift = l
         f.tf = tf
@@ -645,6 +734,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       }
       const l = tf > 0.001 ? liftFor(sec) : 0
       sec.liftNow = l
+      if (l > 0.002 && sec.rise) poseRaised(sec.titleEl, sec.rise, l, g)
       if (Math.abs(l - sec.lift) < 0.003 && Math.abs(tf - (sec.tf ?? -1)) < 0.003) continue
       sec.lift = l
       sec.tf = tf
@@ -690,17 +780,18 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (!sec.features || sec.top > s + vh * 3 || sec.top + sec.height < s - vh * 2) continue
       for (const f of sec.features) {
         const r = f.r
-        const l = Math.max(0, f.lift)
-        const a = -0.38 * state.tilt * l * rad
-        const b = (f.sx || 1) * l * 6 * rad
+        const up = f.lift > 0.002 && f.rise.at
+        const [ax, ay, az] = up || [0, 0, 1]
+        const a = up ? -f.rise.up * rad : 0
+        const b = up ? f.sx * f.rise.k * 6 * rad : 0
         const pts = []
         let bad = false
-        for (const [dx, dy] of [[-r.w / 2, -r.h], [r.w / 2, -r.h], [r.w / 2, 0], [-r.w / 2, 0]]) {
+        for (const [dx, dy] of [[-r.w / 2, -r.h / 2], [r.w / 2, -r.h / 2], [r.w / 2, r.h / 2], [-r.w / 2, r.h / 2]]) {
           const x1 = dx * Math.cos(b)
           const z1 = -dx * Math.sin(b)
           const y2 = dy * Math.cos(a) - z1 * Math.sin(a)
-          const z2 = dy * Math.sin(a) + z1 * Math.cos(a) + 1 + l * 110
-          HV.set(r.x + r.w / 2 + x1, -(r.y + r.h + y2), z2).applyMatrix4(inner.matrixWorld).project(camera)
+          const z2 = dy * Math.sin(a) + z1 * Math.cos(a) + az
+          HV.set(r.x + r.w / 2 + ax + x1, -(r.y + r.h / 2 + ay + y2), z2).applyMatrix4(inner.matrixWorld).project(camera)
           if (HV.z > 1 || HV.z < -1) { bad = true; break }
           pts.push([(HV.x + 1) / 2 * vw, (1 - HV.y) / 2 * vh])
         }
@@ -883,7 +974,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     const g = geometry()
     applyCss(g)
     updateSection()
-    updateLifts()
+    updateLifts(g)
     // A short brightening of the grid as each section starts; the colours themselves follow the scroll
     state.pulse = Math.max(0, state.pulse - dt * 1.1)
     applyThree(g, (now - state.t0) / 1000, dt)
