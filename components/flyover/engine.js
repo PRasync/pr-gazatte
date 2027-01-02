@@ -23,6 +23,8 @@ import { createBlueprint } from './blueprint.js'
 
 const CREAM = '#F4EFE6'
 const SEPIA = '#8a7c6e'
+// Phones: the second drawing at the other edge, from the same story as the first
+const COMPANION = { press: 'pen', pen: 'press', watch: 'pen', chip: 'server', plane: 'camera', camera: 'plane', books: 'pen', server: 'chip', hobbies: 'camera', phone: 'pen' }
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -108,7 +110,6 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     tiltMax: 46,
     pullMax: 260,
     tiltF: 0,
-    motion: 0,
     tilt: 0,
     calm: false,
     still: reduced.matches,
@@ -160,6 +161,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
 
   /** Where a string for this item ends. */
   function landing(side, r, W) {
+    // Phones: tied to the very edge of the paper, where the string can still be seen
+    if (state.calm) return { x: side === 'left' ? -4 : W + 4, y: r.y + Math.min(14, r.h / 2) }
     const near = side === 'left' ? r.x < W * 0.08 : r.x + r.w > W * 0.92
     return { x: side === 'left' ? (near ? r.x - 6 : 3) : near ? r.x + r.w + 6 : W - 3, y: r.y + Math.min(14, r.h / 2) }
   }
@@ -174,15 +177,13 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     state.tiltMax = state.calm ? 26 : 30
     state.pullMax = state.calm ? 110 : 140
     state.P = Math.max(state.calm ? 700 : 1000, state.vh * (state.calm ? 1.1 : 1.6))
-    const W = state.calm ? Math.round(state.vw * 0.94) : Math.round(Math.min(1320, Math.max(1000, state.vw * 0.74)))
+    const W = state.calm ? Math.round(state.vw * 0.86) : Math.round(Math.min(1320, Math.max(1000, state.vw * 0.74)))
     root.style.setProperty('--fly-w', W + 'px')
     for (const n of stages) n.style.perspective = state.P + 'px'
     state.W = W
     // Free margin beside the paper, in paper px, at height z above it (at the middle of the view)
     state.margin = (z) => Math.max(120, (state.vw / 2) * (state.P + state.pullMax - z) / state.P - W / 2)
     state.H = sheet.offsetHeight
-    // Phones have no margins, so the drawings show through gaps between the pages
-    state.gaps = [...sheet.querySelectorAll('.fly-gap')].filter((n) => n.offsetHeight > 0).map((n) => ({ scene: n.dataset.scene, top: offsetIn(n, sheet).y, height: n.offsetHeight }))
     glow.style.height = state.H + 'px'
     spacer.style.height = state.H + 'px'
     const nums = sheet.querySelectorAll('[data-fly-section]').length
@@ -230,7 +231,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (!sec.items.length) sec.items.push({ x: W * 0.3, y: sec.top + 40, w: W * 0.4, h: 20, text: sec.title })
       // Strings land beside up to 4 of those items. In the column next to the margin they reach the item
       // itself; for anything further in they stop at the edge of the paper, so they never cross print.
-      const maxT = 4
+      const maxT = state.calm ? 3 : 4
       const stepT = Math.max(1, sec.items.length / maxT)
       for (let k = 0; k < sec.items.length && sec.targets.length < maxT; k += stepT) sec.targets.push(landing(sec.side, sec.items[Math.floor(k)], W))
       sec.nums = nums
@@ -466,17 +467,17 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     strung = new THREE.Group()
     inner.add(strung)
     wires = []
-    // On phones the paper fills the screen, so there is no room for strings beside it
-    if (calm) return
     // Strings: one leader from the floating label, and a fan from the object's turntable, each to a page item.
     // They shoot out and catch when the item reaches the middle of the view, and let go as it leaves.
+    // Phones have no labels, and the string layer lies behind the paper (flyover.css).
     wireMat = new THREE.LineBasicMaterial({ color: new THREE.Color(CREAM), transparent: true, opacity: 0.8 })
-    const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(CREAM), size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95 })
+    const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(CREAM), size: calm ? 5 : 7, sizeAttenuation: false, transparent: true, opacity: 0.95 })
     state.sections.forEach((sec) => {
       if (!sec.anchor || !sec.targets.length) return
       const group = new THREE.Group()
-      const defs = [{ from: 'label', t: 0 }]
+      const defs = calm ? [] : [{ from: 'label', t: 0 }]
       if (sec.hub) sec.targets.forEach((_, k) => defs.push({ from: 'hub', t: k }))
+      if (!defs.length) return
       const strings = defs.map((d, i) => {
         const geo = new THREE.BufferGeometry()
         geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WIRE_PTS * 3), 3))
@@ -499,19 +500,17 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     })
   }
 
-  /** One outlined object for each part of the paper: beside it on a computer, in the gap above it on a phone. */
+  /** One outlined object beside each part of the paper. Phones get a second, related one at the other edge. */
   function buildObjects() {
-    const { W, H, vw, vh, P, calm, sections, gaps } = state
-    const gapH = gaps[0]?.height || 250
+    const { W, H, vw, vh, P, calm, sections } = state
     if (!blueprint) {
       blueprint = createBlueprint(THREE, { paper: new THREE.Color(CREAM) })
       inner.add(blueprint.grid)
     }
     blueprint.layout({
       W, H, vh, P,
-      // Phones: one ink runs into the next inside the gap. Computers: around the line between two sections.
-      inks: sections.map((q) => ({ ink: q.ink, table: q.table, from: calm && q.i ? q.top - gapH * 0.5 : q.top })),
-      blend: calm ? gapH * 0.4 : vh * 0.3,
+      inks: sections.map((q) => ({ ink: q.ink, table: q.table, from: q.top })),
+      blend: vh * 0.3,
       width: vw, height: vh, pxRatio: renderer.getPixelRatio(),
     })
     for (const p of props) {
@@ -525,16 +524,16 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       props.push({ obj, scale, ...rest })
       return props[props.length - 1]
     }
-    if (calm) {
-      for (const g of gaps) if (g.scene) put(g.scene, Math.min(0.86, g.height / 318), { x: W / 2, y: g.top + g.height * 0.52, z: 0, gap: g })
-      return
-    }
     for (const sec of sections) {
       sec.hub = null
       if (!sec.scene) continue
       // It glides down beside its section while you read, and stops at the section's end
-      const lo = sec.top + Math.min(vh * 0.52, sec.height * 0.6)
-      sec.hub = put(sec.scene, clamp(state.margin(90) / 400, 0.34, 1), { x: 0, y: lo, z: 90, sec, lo, hi: Math.max(lo, sec.top + sec.height - vh * 0.16) })
+      const lo = sec.top + Math.min(vh * (calm ? 0.12 : 0.52), sec.height * 0.6)
+      const hi = Math.max(lo, sec.top + sec.height - vh * (calm ? 0.34 : 0.16))
+      sec.hub = put(sec.scene, 0.4, { x: 0, y: lo, z: 90, sec, side: sec.side, lo, hi })
+      // The second one keeps its place on the page, further out, and floats past as you scroll
+      const y = sec.top + Math.min(sec.height * 0.55, vh * 0.95)
+      if (calm) put(COMPANION[sec.scene], 0.3, { x: 0, y, z: 170, sec, side: sec.side === 'left' ? 'right' : 'left', lo: y, hi: y, extra: true })
     }
   }
 
@@ -544,41 +543,36 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     const { vw, vh, W, P, still, calm } = state
     const mid = state.s + vh * 0.5
     const lean = (state.tilt * Math.PI) / 180
+    // Phones: the leaning paper leaves the most room in the upper part of the screen, so objects stay there
+    const up = calm ? vh * 0.2 : 0
+    const eyeLine = mid - (up * (P + g.pull)) / (P * Math.cos(lean) - up * Math.sin(lean))
     const arrive = still ? 1 : smooth(t / 1.6) // the first drawing is made while you watch
     for (const p of props) {
-      let drawn, open, q, show
-      let above = 0 // how far up the screen it stands, as an angle, so we always look down on it a little
-      if (calm) {
-        // Up from the bottom of the screen: drawn first, then put together by the time it is in the middle
-        const rise = (state.s + vh - p.gap.top) / vh
-        drawn = smooth((rise - 0.04) / 0.36)
-        open = 1 - smooth((rise - 0.16) / 0.42)
-        q = clamp(rise / 1.25, 0, 1)
-        show = rise > -0.2 && rise < 1.6 ? 1 : 0
-        // It starts in the ink of the page you are leaving and turns into the next one as it rises
-        if (show) blueprint.inkAt(lerp(p.gap.top - 30, p.gap.top + p.gap.height + 30, smooth((rise - 0.24) / 0.3)), p.obj.colour)
-        if (show) blueprint.tableAt(p.gap.top + p.gap.height / 2, p.obj.ground)
-      } else {
-        const { sec } = p
-        const into = mid - sec.top
-        const past = into - sec.height
-        drawn = smooth((into + vh * 0.6) / (vh * 0.75)) * (1 - smooth((past - vh * 0.1) / (vh * 0.5)))
-        open = 1 - smooth((into + vh * 0.4) / (vh * 0.85))
-        q = clamp(into / Math.max(1, sec.height), 0, 1)
-        show = smooth((into + vh * 2.4) / (vh * 0.9)) * (1 - smooth((past - vh * 1.1) / (vh * 0.4)))
-        const want = clamp(mid, p.lo, p.hi)
-        p.y = still ? want : lerp(p.y, want, 1 - Math.exp(-dt * 3))
-        // Fill the margin that is really free at this depth: it widens toward the far end of the paper
-        const far = P + g.pull - p.z * Math.cos(lean) + (mid - p.y) * Math.sin(lean)
-        const free = (vw / 2) * (far / P) - W / 2 + (sec.side === 'left' ? g.dx : -g.dx)
-        p.scale = clamp(free / 400, 0.34, 1)
-        p.x = sec.side === 'left' ? -free * 0.46 : W + free * 0.46
-        p.obj.group.scale.setScalar(p.scale)
-        above = Math.atan2((mid - p.y) * Math.cos(lean), far)
-        // Arrives in the last section's ink, then keeps its own
-        if (show > 0.01) blueprint.inkAt(clamp(mid, sec.top - vh * 0.3, sec.top + Math.max(vh * 0.3, sec.height - vh * 0.3)), p.obj.colour)
-        if (show > 0.01) blueprint.tableAt(p.y, p.obj.ground)
+      const { sec } = p
+      const into = mid - sec.top
+      const past = into - sec.height
+      let drawn = smooth((into + vh * 0.6) / (vh * 0.75)) * (1 - smooth((past - vh * 0.1) / (vh * 0.5)))
+      let open = 1 - smooth((into + vh * 0.4) / (vh * 0.85))
+      const q = clamp(into / Math.max(1, sec.height), 0, 1)
+      let show = smooth((into + vh * 2.4) / (vh * 0.9)) * (1 - smooth((past - vh * 1.1) / (vh * 0.4)))
+      const want = clamp(eyeLine, p.lo, p.hi)
+      p.y = still ? want : lerp(p.y, want, 1 - Math.exp(-dt * 3))
+      // Fill the margin that is really free at this depth: it widens toward the far end of the paper
+      const far = P + g.pull - p.z * Math.cos(lean) + (mid - p.y) * Math.sin(lean)
+      const free = (vw / 2) * (far / P) - W / 2 + (p.side === 'left' ? g.dx : -g.dx)
+      // Phones: too narrow for a whole drawing, so a bigger one peeks out from behind the paper
+      p.scale = calm ? clamp(free / (p.extra ? 240 : 195), 0.18, 0.56) : clamp(free / 400, 0.34, 1)
+      const out = free * (calm ? 0.5 : 0.46)
+      p.x = p.side === 'left' ? -out : W + out
+      p.obj.group.scale.setScalar(p.scale)
+      // How far up the screen it stands, as an angle, so we always look down on it a little
+      const above = Math.atan2((mid - p.y) * Math.cos(lean), far)
+      // Arrives in the last section's ink, then keeps its own
+      if (show > 0.01) {
+        blueprint.inkAt(clamp(mid, sec.top - vh * 0.3, sec.top + Math.max(vh * 0.3, sec.height - vh * 0.3)), p.obj.colour)
+        blueprint.tableAt(p.y, p.obj.ground)
       }
+      if (p.extra) show *= 0.8
       if (still) [drawn, open] = [1, 0]
       const bob = still ? 0 : Math.sin(t * 0.7 + p.z + p.obj.phase) * 3 * p.scale
       p.obj.group.position.set(p.x, -p.y + bob, p.z)
@@ -609,12 +603,10 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     // Speed adds lean and a little roll; the camera drifts side to side as it flies
     const v = state.vel
     const lean = clamp(v * 0.0035, -5, 7)
-    // Phones: the paper lies flat at full size while you read, and leans back only while you scroll
-    const m = state.calm ? state.motion : 1
-    state.tilt = (state.tiltMax + lean) * f * m
-    const pull = (state.pullMax + Math.min(160, Math.abs(v) * 0.08)) * f * m
-    const roll = (Math.sin(s / 2600) * (state.calm ? 1 : 2.2) + clamp(v * 0.0007, -1.4, 1.4)) * f * m
-    const dx = Math.sin(s / 3400 + 0.6) * W * (state.calm ? 0.04 : 0.035) * f * m
+    state.tilt = (state.tiltMax + lean) * f
+    const pull = (state.pullMax + Math.min(160, Math.abs(v) * 0.08)) * f
+    const roll = (Math.sin(s / 2600) * (state.calm ? 1 : 2.2) + clamp(v * 0.0007, -1.4, 1.4)) * f
+    const dx = Math.sin(s / 3400 + 0.6) * W * (state.calm ? 0.04 : 0.035) * f
     const R = vh / 2
     return { tilt: state.tilt, pull, roll, dx, R, W }
   }
@@ -852,7 +844,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (hub) {
         // All strings leave from one pin, where the turntable's centre line meets the margin
         hub.obj.group.updateMatrix()
-        PIN.set(dir * (hub.obj.base === null ? 96 : 200), hub.obj.base ?? 0, 0).applyMatrix4(hub.obj.group.matrix)
+        PIN.set(dir * (state.calm ? 30 : hub.obj.base === null ? 96 : 200), hub.obj.base ?? 0, 0).applyMatrix4(hub.obj.group.matrix)
       }
       const dpos = w.dots.geometry.attributes.position.array
       w.strings.forEach((st, i) => {
@@ -970,7 +962,6 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     state.s = lerp(state.s, state.target, k)
     if (Math.abs(state.s - state.target) < 0.05) state.s = state.target
     state.vel = lerp(state.vel, (state.s - prev) / Math.max(dt, 1e-3), 0.12)
-    state.motion = lerp(state.motion, smooth(Math.abs(state.vel) / 900), 1 - Math.exp(-dt * 5))
     const g = geometry()
     applyCss(g)
     updateSection()

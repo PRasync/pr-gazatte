@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import FlySection, { type Scene } from '@/components/flyover/FlySection'
 import Masthead from '@/components/sections/Masthead'
 import OpEd from '@/components/sections/OpEd'
@@ -36,15 +36,10 @@ const PAGES: { id: ChapterId; parts: { scene: Scene; dek: string; body: ReactNod
 export default function Edition() {
   return (
     <>
-      {PAGES.map(({ id, parts }, n) => (
+      {PAGES.map(({ id, parts }) => (
         <div key={id} id={id}>
-          {parts.map(({ scene, dek, body }, i) => (
-            <Fragment key={dek}>
-              {/* On phones the 3D page opens a gap between parts, and a drawing shows through it.
-                  Nothing comes before the front page, so the press waits for the gap just after it. */}
-              {n + i > 0 && <div className="fly-gap" data-scene={scene === 'pen' ? 'press' : scene} aria-hidden="true" />}
-              <FlySection id={id} dek={dek} scene={scene}>{body}</FlySection>
-            </Fragment>
+          {parts.map(({ scene, dek, body }) => (
+            <FlySection key={dek} id={id} dek={dek} scene={scene}>{body}</FlySection>
           ))}
         </div>
       ))}
