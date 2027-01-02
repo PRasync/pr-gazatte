@@ -6,20 +6,21 @@
  *
  * Layers:
  *  1. Works everywhere: the real newspaper DOM on a CSS 3D plate that tilts
- *     back as you scroll, flying over a miniature town (town.js) drawn by
- *     Three.js with a camera matched to the CSS perspective, so both line up
- *     pixel for pixel. Section titles and side labels rise off the page into
- *     the air as each section arrives. White strings run from the town's
- *     telegraph poles to the page; lifted titles and photos sit on a stage of
- *     their own above the strings, so a string never crosses them.
+ *     back as you scroll, flying over a blueprint table drawn by Three.js with
+ *     a camera matched to the CSS perspective, so both line up pixel for
+ *     pixel. Beside each section stands one outlined object (sketch.js has
+ *     the drawings, blueprint.js the ink). It is inked in and put together as
+ *     you arrive, in the section's colour. Section titles and side labels
+ *     rise off the page into the air. Strings run from the object to the
+ *     page; lifted titles and photos sit on a stage of their own above the
+ *     strings, so a string never crosses them.
  *  2. Chrome lab ("Curl"): the sheet is drawn live into WebGL through the
  *     experimental HTML-in-Canvas API and bent up into a wall at the far end.
  *     Feature-detected; falls back to layer 1 on any error.
  */
 
-import { buildTown, DEPTH, SUN } from './town.js'
+import { createBlueprint } from './blueprint.js'
 
-const INK = '#0E0E0C'
 const CREAM = '#F4EFE6'
 const SEPIA = '#8a7c6e'
 
@@ -43,6 +44,12 @@ function hexToRgb(hex) {
   const h = hex.replace('#', '')
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+/** An element's words on one line, with a space where a line break stood. */
+function wordsOf(n) {
+  const read = (k) => (k.nodeName === 'BR' ? ' ' : k.childNodes?.length ? [...k.childNodes].map(read).join('') : k.nodeValue || '')
+  return n ? read(n).replace(/\s+/g, ' ').trim() : ''
 }
 
 /** Offset of an element inside the sheet, via the offsetParent chain (ignores 3D transforms). */
@@ -151,6 +158,12 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     hudNote.hidden = !msg
   }
 
+  /** Where a string for this item ends. */
+  function landing(side, r, W) {
+    const near = side === 'left' ? r.x < W * 0.08 : r.x + r.w > W * 0.92
+    return { x: side === 'left' ? (near ? r.x - 6 : 3) : near ? r.x + r.w + 6 : W - 3, y: r.y + Math.min(14, r.h / 2) }
+  }
+
   /* ── Measure sections ────────────────────────────────────── */
   function measure() {
     state.vw = window.innerWidth
@@ -167,14 +180,9 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     state.W = W
     // Free margin beside the paper, in paper px, at height z above it (at the middle of the view)
     state.margin = (z) => Math.max(120, (state.vw / 2) * (state.P + state.pullMax - z) / state.P - W / 2)
-    // How far from the paper's edge the ground below starts to show, and where the view ends
-    state.G = state.calm ? DEPTH.calm : DEPTH.full
-    const far = state.P + state.pullMax + state.G
-    state.inner = (W / 2) * (far / (state.P + state.pullMax) - 1)
-    state.outer = (state.vw / 2) * (far / state.P) - W / 2
     state.H = sheet.offsetHeight
-    // Phones have no margins, so the town shows through gaps between the pages
-    state.gaps = [...sheet.querySelectorAll('.fly-gap')].filter((n) => n.offsetHeight > 0).map((n) => ({ ...n.dataset, signs: (n.dataset.signs || '').split('|').filter(Boolean), top: offsetIn(n, sheet).y, height: n.offsetHeight }))
+    // Phones have no margins, so the drawings show through gaps between the pages
+    state.gaps = [...sheet.querySelectorAll('.fly-gap')].filter((n) => n.offsetHeight > 0).map((n) => ({ scene: n.dataset.scene, top: offsetIn(n, sheet).y, height: n.offsetHeight }))
     glow.style.height = state.H + 'px'
     spacer.style.height = state.H + 'px'
     const nums = sheet.querySelectorAll('[data-fly-section]').length
@@ -189,7 +197,6 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         kicker,
         dek: node.dataset.dek || '',
         scene: node.dataset.scene || '',
-        signs: (node.dataset.signs || '').split('|').filter(Boolean),
         accent: node.dataset.accent || '#C1272D',
         side: i % 2 === 0 ? 'left' : 'right',
         page: (kicker.match(/P\.(\d+)/) || [, String(i + 1)])[1],
@@ -202,7 +209,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       const seen = new Set()
       const cands = []
       for (const n of node.querySelectorAll('h1, h2, h3, h4, strong, b, [style*="font-weight:700"], [style*="font-weight:800"], [style*="font-weight:900"]')) {
-        const text = (n.textContent || '').replace(/\s+/g, ' ').trim()
+        const text = wordsOf(n)
         if (text.length < 3 || text.length > 40 || seen.has(text.toLowerCase())) continue
         if (/·|page \d/i.test(text) || /^the$/i.test(text)) continue
         if (!n.offsetParent) continue
@@ -220,23 +227,18 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         if (sec.items.length >= (state.calm ? 4 : 12)) break
       }
       if (!sec.items.length) sec.items.push({ x: W * 0.3, y: sec.top + 40, w: W * 0.4, h: 20, text: sec.title })
-      // Strings land on the near edge of up to 7 of those items, spread through the section
-      const maxT = state.calm ? 3 : 7
+      // Strings land beside up to 4 of those items. In the column next to the margin they reach the item
+      // itself; for anything further in they stop at the edge of the paper, so they never cross print.
+      const maxT = 4
       const stepT = Math.max(1, sec.items.length / maxT)
-      for (let k = 0; k < sec.items.length && sec.targets.length < maxT; k += stepT) {
-        const r = sec.items[Math.floor(k)]
-        sec.targets.push({
-          x: sec.side === 'left' ? r.x - 6 : r.x + r.w + 6,
-          y: r.y + Math.min(14, r.h / 2),
-        })
-      }
+      for (let k = 0; k < sec.items.length && sec.targets.length < maxT; k += stepT) sec.targets.push(landing(sec.side, sec.items[Math.floor(k)], W))
       sec.nums = nums
       return sec
     })
   }
 
   /* ── Bed (flat on the plate) and the air layer ───────────── */
-  const LABEL_Z = 170
+  const LABEL_Z = 90
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   // Hover parallax on a lifted title or photo: it tilts toward the mouse and its contents drift.
   // CSS turns --hx/--hy (-1..1) and --hv (0/1) into the motion; @property eases them.
@@ -292,7 +294,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       const idxSide = left ? 'right' : 'left'
       const secHead = el('span', 'fly-ruler-sec', rulers[idxSide], '')
       secHead.style.cssText = `top:${sec.top}px;--c:${sec.accent}`
-      const headTxt = (sec.node.querySelector('h2, h1')?.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()
+      const headTxt = wordsOf(sec.node.querySelector('h2, h1')).toLowerCase()
       sec.items.filter((it) => !headTxt || !(headTxt.includes(it.text.toLowerCase()) || it.text.toLowerCase().includes(headTxt))).forEach((it, k) => {
         const n = el('span', 'fly-ruler-num', rulers[idxSide], `<i>${esc(sec.page)}.${String(k + 1).padStart(2, '0')}</i> ${esc(it.text)}`)
         n.style.top = it.y + Math.min(12, it.h / 2) + 'px'
@@ -302,14 +304,14 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (calm) {
         sec.anchor = { x: left ? -16 : W + 16, y: sec.top + 60 }
       } else {
-        const lx = left ? -labelW - 24 : W + 24
+        const lx = left ? -labelW - 16 : W + 16
         const ly = sec.top + 170
         const lab = el('div', 'fly-label', typeLayer)
         lab.style.cssText = `left:${lx}px;top:${ly}px;width:${labelW}px;--lt:${labelW >= 200 ? 34 : 26}px;--c:${sec.accent};--ox:${left ? '100%' : '0%'};text-align:${left ? 'right' : 'left'}`
         // The label names one item from the section (not the headline, which lifts on its own)
-        const headText = (sec.node.querySelector('h2, h1')?.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase()
+        const headText = wordsOf(sec.node.querySelector('h2, h1')).toLowerCase()
         const item = sec.items.find((it) => !headText.includes(it.text.toLowerCase()) && !it.text.toLowerCase().includes(headText || '\u0000'))
-        if (item) sec.labelTarget = { x: left ? item.x - 6 : item.x + item.w + 6, y: item.y + Math.min(14, item.h / 2) }
+        if (item) sec.labelTarget = landing(sec.side, item, W)
         lab.innerHTML = `<span class="fly-label-k">${esc((sec.kicker.split('·')[1] || sec.kicker).trim())}</span>${item ? `<span class="fly-label-t">${esc(item.text)}</span>` : ''}<span class="fly-label-d">${esc(sec.dek)}</span>`
         sec.labelEl = lab
         sec.anchor = { x: left ? lx + labelW + 12 : lx - 12, y: ly }
@@ -383,13 +385,13 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
   root.insertBefore(wireCanvas, stage.nextSibling)
   let wireRenderer = null
   let renderer, scene, camera, rollG, outer, mid, inner
-  let town = null // the group that holds the miniature town
-  let townKey = ''
-  let movers = []
-  let poles = []
+  let blueprint = null // the grid and the outlined objects, see blueprint.js
+  let props = []
   let strung = null
   let wires = []
-  const bg = new THREE.Color(INK)
+  let wireMat = null
+  const TABLE = new THREE.Color('#12110f')
+  const bg = TABLE.clone()
   const WIRE_PTS = 44
 
   function disposeTree(o) {
@@ -400,7 +402,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
 
   function buildWorld() {
     if (!renderer) {
-      renderer = new THREE.WebGLRenderer({ canvas: worldCanvas, antialias: window.devicePixelRatio < 2, alpha: false, stencil: true, powerPreference: 'high-performance' })
+      renderer = new THREE.WebGLRenderer({ canvas: worldCanvas, antialias: window.devicePixelRatio < 2, alpha: false, powerPreference: 'high-performance' })
       scene = new THREE.Scene()
       camera = new THREE.PerspectiveCamera(50, 1, 10, 30000)
       rollG = new THREE.Group()
@@ -430,10 +432,9 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     camera.lookAt(0, 0, 0)
     camera.updateProjectionMatrix()
     scene.background = bg
-    scene.fog = new THREE.Fog(bg.clone(), state.P * 1.35, state.P * 2.95)
 
-    const { W, H, calm } = state
-    buildTownMeshes()
+    const { calm } = state
+    buildObjects()
 
     if (strung) {
       inner.remove(strung)
@@ -444,15 +445,15 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     wires = []
     // On phones the paper fills the screen, so there is no room for strings beside it
     if (calm) return
-    // Strings: one leader from the floating label, and one from the nearest telegraph pole to each page item.
+    // Strings: one leader from the floating label, and a fan from the object's turntable, each to a page item.
     // They shoot out and catch when the item reaches the middle of the view, and let go as it leaves.
-    const wireMat = new THREE.LineBasicMaterial({ color: new THREE.Color(CREAM), transparent: true, opacity: 0.85, fog: true })
-    const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(CREAM), size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95, fog: true })
+    wireMat = new THREE.LineBasicMaterial({ color: new THREE.Color(CREAM), transparent: true, opacity: 0.8 })
+    const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(CREAM), size: 7, sizeAttenuation: false, transparent: true, opacity: 0.95 })
     state.sections.forEach((sec) => {
       if (!sec.anchor || !sec.targets.length) return
       const group = new THREE.Group()
       const defs = [{ from: 'label', t: 0 }]
-      sec.targets.forEach((tg, k) => defs.push({ from: 'pole', t: k, pole: nearestPole(sec.side, tg.y) }))
+      if (sec.hub) sec.targets.forEach((_, k) => defs.push({ from: 'hub', t: k }))
       const strings = defs.map((d, i) => {
         const geo = new THREE.BufferGeometry()
         geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(WIRE_PTS * 3), 3))
@@ -461,7 +462,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         ln.frustumCulled = false
         ln.layers.set(1)
         group.add(ln)
-        return { ...d, ln, p: 0, v: 0, on: false, arm: i % 2 ? 12 : -12, seed: i * 1.37 }
+        return { ...d, ln, p: 0, v: 0, on: false, seed: i * 1.37 }
       })
       const dotGeo = new THREE.BufferGeometry()
       dotGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(strings.length * 2 * 3), 3))
@@ -475,70 +476,99 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     })
   }
 
-  function nearestPole(side, y) {
-    let best = null
-    for (const q of poles) if (q.side === side && (!best || Math.abs(q.y - y) < Math.abs(best.y - y))) best = q
-    return best
+  /** One outlined object for each part of the paper: beside it on a computer, in the gap above it on a phone. */
+  function buildObjects() {
+    const { W, H, vw, vh, P, calm, sections, gaps } = state
+    const gapH = gaps[0]?.height || 250
+    if (!blueprint) {
+      blueprint = createBlueprint(THREE, { table: TABLE, paper: new THREE.Color(CREAM) })
+      inner.add(blueprint.grid)
+    }
+    blueprint.layout({
+      W, H, vh, P,
+      // Phones: one ink runs into the next inside the gap. Computers: around the line between two sections.
+      inks: sections.map((q) => ({ accent: q.accent, from: calm && q.i ? q.top - gapH * 0.5 : q.top })),
+      blend: calm ? gapH * 0.4 : vh * 0.3,
+      width: vw, height: vh, pxRatio: renderer.getPixelRatio(),
+    })
+    for (const p of props) {
+      inner.remove(p.obj.group)
+      p.obj.free()
+    }
+    props = []
+    const put = (kind, scale, rest) => {
+      const obj = blueprint.place(kind, scale)
+      inner.add(obj.group)
+      props.push({ obj, scale, ...rest })
+      return props[props.length - 1]
+    }
+    if (calm) {
+      for (const g of gaps) if (g.scene) put(g.scene, Math.min(0.86, g.height / 318), { x: W / 2, y: g.top + g.height * 0.52, z: 0, gap: g })
+      return
+    }
+    for (const sec of sections) {
+      sec.hub = null
+      if (!sec.scene) continue
+      // It glides down beside its section while you read, and stops at the section's end
+      const lo = sec.top + Math.min(vh * 0.52, sec.height * 0.6)
+      sec.hub = put(sec.scene, clamp(state.margin(90) / 400, 0.34, 1), { x: 0, y: lo, z: 90, sec, lo, hi: Math.max(lo, sec.top + sec.height - vh * 0.16) })
+    }
   }
 
-  // The town's colours already hold the sunlight, so plain unlit materials draw it. Shadows are the
-  // models squashed flat on the ground; the stencil darkens each spot once, however many overlap.
-  const groundMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, depthTest: false, depthWrite: false })
-  const modelMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
-  const shadeMat = new THREE.MeshBasicMaterial({
-    color: 0x858585, fog: false, side: THREE.DoubleSide, depthTest: false, depthWrite: false,
-    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
-    stencilWrite: true, stencilRef: 0, stencilFunc: THREE.EqualStencilFunc, stencilZPass: THREE.IncrementStencilOp,
-  })
-  const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
-  function mesh(points, colors, mat, order) {
-    const pos = new Float32Array(points)
-    for (let i = 1; i < pos.length; i += 3) pos[i] = -pos[i] // the page runs down, three.js runs up
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    if (colors) geo.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(colors, linear), 3))
-    const m = new THREE.Mesh(geo, mat)
-    m.renderOrder = order
-    return m
-  }
-  function buildTownMeshes() {
-    const { W, H, calm, sections, gaps, G, inner: near, outer: far } = state
-    const spans = calm ? gaps : sections
-    // Small layout shifts (a font or a photo arriving) don't move the town
-    const key = [W, state.vw, calm, ...spans.map((q) => Math.round(q.top / 60))].join()
-    if (key === townKey) return
-    townKey = key
-    if (town) {
-      inner.remove(town)
-      disposeTree(town)
+  const INK_NOW = new THREE.Color()
+  const PAPER = new THREE.Color(CREAM)
+  function updateObjects(g, t, dt) {
+    const { vw, vh, W, P, still, calm } = state
+    const mid = state.s + vh * 0.5
+    const lean = (state.tilt * Math.PI) / 180
+    const arrive = still ? 1 : smooth(t / 1.6) // the first drawing is made while you watch
+    for (const p of props) {
+      let drawn, open, q, show
+      let above = 0 // how far up the screen it stands, as an angle, so we always look down on it a little
+      if (calm) {
+        // Up from the bottom of the screen: drawn first, then put together by the time it is in the middle
+        const rise = (state.s + vh - p.gap.top) / vh
+        drawn = smooth((rise - 0.04) / 0.36)
+        open = 1 - smooth((rise - 0.16) / 0.42)
+        q = clamp(rise / 1.25, 0, 1)
+        show = rise > -0.2 && rise < 1.6 ? 1 : 0
+        // It starts in the ink of the page you are leaving and turns into the next one as it rises
+        if (show) blueprint.inkAt(lerp(p.gap.top - 30, p.gap.top + p.gap.height + 30, smooth((rise - 0.24) / 0.3)), p.obj.colour)
+      } else {
+        const { sec } = p
+        const into = mid - sec.top
+        const past = into - sec.height
+        drawn = smooth((into + vh * 0.6) / (vh * 0.75)) * (1 - smooth((past - vh * 0.1) / (vh * 0.5)))
+        open = 1 - smooth((into + vh * 0.4) / (vh * 0.85))
+        q = clamp(into / Math.max(1, sec.height), 0, 1)
+        show = smooth((into + vh * 2.4) / (vh * 0.9)) * (1 - smooth((past - vh * 1.1) / (vh * 0.4)))
+        const want = clamp(mid, p.lo, p.hi)
+        p.y = still ? want : lerp(p.y, want, 1 - Math.exp(-dt * 3))
+        // Fill the margin that is really free at this depth: it widens toward the far end of the paper
+        const far = P + g.pull - p.z * Math.cos(lean) + (mid - p.y) * Math.sin(lean)
+        const free = (vw / 2) * (far / P) - W / 2 + (sec.side === 'left' ? g.dx : -g.dx)
+        p.scale = clamp(free / 400, 0.34, 1)
+        p.x = sec.side === 'left' ? -free * 0.46 : W + free * 0.46
+        p.obj.group.scale.setScalar(p.scale)
+        above = Math.atan2((mid - p.y) * Math.cos(lean), far)
+        // Arrives in the last section's ink, then keeps its own
+        if (show > 0.01) blueprint.inkAt(clamp(mid, sec.top - vh * 0.3, sec.top + Math.max(vh * 0.3, sec.height - vh * 0.3)), p.obj.colour)
+      }
+      if (still) [drawn, open] = [1, 0]
+      const bob = still ? 0 : Math.sin(t * 0.7 + p.z + p.obj.phase) * 3 * p.scale
+      p.obj.group.position.set(p.x, -p.y + bob, p.z)
+      p.obj.pose({
+        drawn: drawn * arrive, open, show, q,
+        // Stands up straight however far the paper leans, and turns a little as you scroll
+        rx: lean + above,
+        ry: (q - 0.5) * 0.7 + (still ? 0 : Math.sin(t * 0.4 + p.obj.phase) * 0.04),
+        rz: 0,
+      })
+      if (!show) p.obj.group.visible = false
     }
-    town = new THREE.Group()
-    town.matrixAutoUpdate = false
-    inner.add(town)
-    const built = buildTown(sections, { W, H, calm, gaps, inner: near, outer: far })
-    poles = built.poles
-    built.chunks.forEach((c, i) => {
-      if (c.flat.p.length) town.add(mesh(c.flat.p, c.flat.c, groundMat, i ? 1 : 0))
-      if (c.shade.length) town.add(mesh(c.shade, null, shadeMat, 2))
-      if (c.solid.p.length) town.add(mesh(c.solid.p, c.solid.c, modelMat, 3))
-    })
-    movers = built.movers.map(({ chunk, place }) => {
-      const body = mesh(chunk.solid.p, chunk.solid.c, modelMat, 3)
-      const shade = mesh(chunk.shade, null, shadeMat, 2)
-      town.add(body, shade)
-      return { body, shade, place }
-    })
-    // The shadow of the paper itself, one piece per sheet
-    const cuts = gaps.flatMap((g) => [g.top, g.top + g.height])
-    const edges = [0, ...cuts, H]
-    const d = (calm ? G * 0.4 : G) / SUN[2]
-    const pts = []
-    for (let i = 0; i < edges.length; i += 2) {
-      const [a, b] = [edges[i] - SUN[1] * d, edges[i + 1] - SUN[1] * d]
-      const [l, r] = [-SUN[0] * d, W - SUN[0] * d]
-      pts.push(l, a, 0, r, a, 0, r, b, 0, l, a, 0, r, b, 0, l, b, 0)
-    }
-    town.add(mesh(pts, null, shadeMat, 2))
+    blueprint.inkAt(mid, INK_NOW)
+    if (wireMat) wireMat.color.copy(PAPER).lerp(INK_NOW, 0.35)
+    blueprint.light(mid, state.pulse)
   }
 
   /* ── Frame ───────────────────────────────────────────────── */
@@ -681,6 +711,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     }
   }
 
+  const PIN = new THREE.Vector3()
   const P0 = new THREE.Vector3()
   const P1 = new THREE.Vector3()
   const P2 = new THREE.Vector3()
@@ -723,14 +754,19 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (!any) continue
       const left = sec.side === 'left'
       const dir = left ? 1 : -1
-      const k = shear()
+      const hub = sec.hub
+      if (hub) {
+        // All strings leave from one pin, where the turntable's centre line meets the margin
+        hub.obj.group.updateMatrix()
+        PIN.set(dir * (hub.obj.base === null ? 96 : 200), hub.obj.base ?? 0, 0).applyMatrix4(hub.obj.group.matrix)
+      }
       const dpos = w.dots.geometry.attributes.position.array
       w.strings.forEach((st, i) => {
         const tg = st.from === 'label' && sec.labelTarget ? sec.labelTarget : sec.targets[st.t]
         if (st.from === 'label') {
           P0.set(sec.anchor.x, -sec.anchor.y, LABEL_Z * lift)
-        } else if (st.pole) {
-          P0.set(st.pole.x + st.arm, -st.pole.y + st.pole.z * k, st.pole.z - state.G)
+        } else if (hub) {
+          P0.copy(PIN)
         } else {
           P0.set(sec.anchor.x, -sec.anchor.y, 120)
         }
@@ -778,25 +814,13 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     }
   }
 
-  const VIEW = (32 * Math.PI) / 180 // the slant the town is always seen from
-  const shear = () => Math.tan(Math.max(0, VIEW - (state.tilt * Math.PI) / 180))
   function applyThree(g, t, dt) {
     if (!renderer) return
     rollG.rotation.z = (-g.roll * Math.PI) / 180
     outer.position.set(-g.W / 2 + g.dx, 0, -g.pull)
     mid.rotation.x = (-g.tilt * Math.PI) / 180
     inner.position.y = state.s + g.R
-    if (town) {
-      // Lean the models so their fronts show even while the paper lies flat
-      town.matrix.set(1, 0, 0, 0, 0, 1, shear(), 0, 0, 0, 1, -state.G, 0, 0, 0, 1)
-      town.matrixWorldNeedsUpdate = true
-      for (const m of movers) {
-        const [x, y, z] = m.place(state.still ? 0 : t)
-        m.body.position.set(x, -y, z)
-        // A higher thing throws its shadow further off
-        m.shade.position.set(x - (SUN[0] * z) / SUN[2], -(y - (SUN[1] * z) / SUN[2]), 0)
-      }
-    }
+    updateObjects(g, t, dt)
     updateWires(t, dt)
     if (wireRenderer) cutPhotoHoles()
     camera.layers.set(0)
@@ -818,8 +842,6 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     return sec.title || sec.kicker || `p${sec.page}`
   }
 
-  const chapterTarget = new THREE.Color(SEPIA)
-  const bgTarget = new THREE.Color()
   function updateSection() {
     const y = state.s + state.vh * 0.5
     let idx = 0
@@ -840,7 +862,6 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       root.style.setProperty('--chapter', sec.accent)
       const [r, gg, b] = hexToRgb(sec.accent.startsWith('#') ? sec.accent : SEPIA)
       root.style.setProperty('--chapter-rgb', `${r},${gg},${b}`)
-      chapterTarget.set(sec.accent.startsWith('#') ? sec.accent : SEPIA)
     }
   }
 
@@ -860,11 +881,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     applyCss(g)
     updateSection()
     updateLifts()
-    // The haze over the far end of the town takes a hint of the page's colour
-    state.pulse = Math.max(0, state.pulse - dt * 1.2)
-    bgTarget.set(INK).lerp(chapterTarget, 0.09 + state.pulse * 0.06)
-    bg.lerp(bgTarget, 0.06)
-    if (scene && scene.fog) scene.fog.color.copy(bg)
+    // A short brightening of the grid as each section starts; the colours themselves follow the scroll
+    state.pulse = Math.max(0, state.pulse - dt * 1.1)
     applyThree(g, (now - state.t0) / 1000, dt)
     if (state.curl) curlFrame(g)
     progress.style.transform = `scaleX(${clamp(state.s / Math.max(1, state.H - state.vh), 0, 1)})`
@@ -1164,6 +1182,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       }
       typeLayer.innerHTML = ''
       for (const n of plates) n.style.transform = ''
+      blueprint?.dispose()
       renderer?.dispose()
       wireRenderer?.dispose()
       wireCanvas.remove()

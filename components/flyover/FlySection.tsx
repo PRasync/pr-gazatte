@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react'
 import { chapter, type ChapterId } from '@/lib/chapters'
 
-/** The district of the town that stands beside the paper on this page. Built in town.js. */
-export type Scene = 'press' | 'bank' | 'railway' | 'airport' | 'library' | 'works' | 'hills' | 'post'
+/** The outlined object that stands beside the paper on this part. Drawn in sketch.js. */
+export type Scene = 'press' | 'pen' | 'watch' | 'chip' | 'plane' | 'camera' | 'books' | 'server' | 'hobbies' | 'phone'
 
-/** Tags one part of the paper with what the 3D world shows beside it. No id means the colophon. */
-export default function FlySection({ id, dek, scene, signs, children }: { id?: ChapterId; dek: string; scene?: Scene; signs?: string; children: ReactNode }) {
+/** Tags one part of the paper with what the 3D world shows beside it. No id means the small print at the end. */
+export default function FlySection({ id, dek, scene, children }: { id?: ChapterId; dek: string; scene?: Scene; children: ReactNode }) {
   const c = id && chapter(id)
   return (
     <div
@@ -15,7 +15,6 @@ export default function FlySection({ id, dek, scene, signs, children }: { id?: C
       data-kicker={c ? `P.${c.page} · ${c.name}` : 'Small print'}
       data-dek={dek}
       data-scene={scene}
-      data-signs={signs}
       data-accent={c ? c.accent : '#C1272D'}
     >
       {children}

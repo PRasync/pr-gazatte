@@ -33,7 +33,7 @@
   display: block;
   z-index: 0;
 }
-.fly-world { background: var(--fly-ink); }
+.fly-world { background: #12110f; }
 .fly-curl { z-index: 1; pointer-events: none; }
 .fly-wires { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .fly:not(.fly-ready) .fly-wires { display: none; }
@@ -151,8 +151,8 @@
 .fly-ruler-num {
   font: 400 13px/1.2 var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace;
   color: var(--fly-cream);
-  /* The town lies behind the ruler, so each name sits on its own dark tag */
-  background: rgba(14, 14, 12, 0.72);
+  /* The grid runs behind the ruler, so each name sits on its own dark tag */
+  background: rgba(18, 17, 15, 0.8);
   padding: 3px 7px;
 }
 .fly-ruler-num i { font-style: normal; color: rgba(244, 239, 230, 0.6); margin-right: 6px; }
@@ -185,7 +185,7 @@
   color: var(--fly-cream);
   /* Rises off the bed into the air as its section arrives; wires hang from its inner edge */
   transform-origin: var(--ox) 50%;
-  transform: translateY(-50%) translateZ(calc(var(--lift, 0) * 170px)) rotateX(calc(var(--tilt) * -0.9 * var(--lift, 0)));
+  transform: translateY(-50%) translateZ(calc(var(--lift, 0) * 90px)) rotateX(calc(var(--tilt) * -0.9 * var(--lift, 0)));
   opacity: calc(var(--tf, 0) * (0.25 + var(--lift, 0) * 0.75));
   backface-visibility: hidden;
   padding: 12px 14px 13px;
@@ -318,14 +318,15 @@
   .fly-title-lift { transform: translateZ(calc(1px + var(--lift, 0) * 80px)) rotateX(calc(var(--tilt) * -0.82 * var(--lift, 0))); }
   .fly-ruler-num, .fly-ruler-sec { max-width: 120px; font-size: 10px; }
 
-  /* Each page is its own sheet, with a gap above it where the town shows through */
-  .fly-gap { display: block; height: var(--fly-gap, 200px); }
+  /* Each page is its own sheet, with a gap above it where the table and a drawing show through.
+     The shadows put the table a little below the paper. */
+  .fly-gap { display: block; height: var(--fly-gap, 250px); box-shadow: inset 0 22px 20px -18px rgba(0, 0, 0, 0.9), inset 0 -10px 14px -12px rgba(0, 0, 0, 0.7); }
   .fly-sheet { background: linear-gradient(var(--bg), var(--bg)) top / 100% 48px no-repeat; box-shadow: none; }
   .fly-sheet [data-fly-section] { background: var(--bg); }
   .fly-sheet::after { display: none; }
-  .fly:not(.fly-ready) .fly-gap { background: #453e32; }
+  .fly:not(.fly-ready) .fly-gap { background: #12110f; }
 }
-/* No 3D in this browser: no town, so no gaps either */
+/* No 3D in this browser: no drawings, so no gaps either */
 .fly-noworld .fly-gap { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {

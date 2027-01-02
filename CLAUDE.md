@@ -13,7 +13,8 @@ See `.planning/ROADMAP.md` for the full phase plan.
 
 - **`lib/chapters.ts`** — The 8 front-page parts (Headline, Timeline, Mainline, Skyline, Storyline, Pipeline, Sideline, Hotline). Nav, index, flags, page numbers and footer all read it
 - **`components/Edition.tsx`** — What goes in each part. Used by `/` (3D) and `/flat`
-- **`components/flyover/town.js`** — The miniature town under the 3D paper, one district per part. Plain geometry, no three.js import
+- **`components/flyover/sketch.js`** — The ten outlined objects beside the 3D paper, one per part. Plain geometry, no three.js import
+- **`components/flyover/blueprint.js`** — How they are drawn: line width, outlines, hatching, the grid, and the ink colour that follows the scroll
 - **`content/photoAlbums.ts`** — The photo categories behind the home page tiles and `/photos`. The only file to edit when adding photos
 - **`--photo-filter` in `app/globals.css`** — The one look for every photo
 - **Server Components by default** — Only 5 client islands: `ThemeProvider`, `TweaksPanel`, `MobileNav`, `AnimatedSection`, `SkillsTicker`
