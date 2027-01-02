@@ -1,9 +1,9 @@
 /**
  * How the blueprint is drawn: the grid under the paper, and the ten objects from sketch.js.
  *
- * Three small shaders, all sharing one rule for colour. Every height on the page has its own ink,
- * the colour of the section it belongs to, and neighbouring inks run into each other over half a
- * screen. So the colour changes because you scroll, never because a timer fired.
+ * Three small shaders, all sharing one rule for colour. Every height on the page has its own ink
+ * and its own table, the tones of the section it belongs to (lib/chapters.ts), and neighbours run
+ * into each other over half a screen. So the colour changes because you scroll, never on a timer.
  */
 import { drawing } from './sketch.js'
 
@@ -12,12 +12,17 @@ export const MAX_INKS = 12
 const COLOUR = /* glsl */ `
   #define INKS ${MAX_INKS}
   uniform vec3 uInk[INKS];
+  uniform vec3 uGround[INKS];
   uniform float uFrom[INKS];
   uniform float uBlend;
-  vec3 inkAt(float y) {
-    vec3 c = uInk[0];
-    for (int i = 1; i < INKS; i++) c = mix(c, uInk[i], smoothstep(uFrom[i] - uBlend, uFrom[i] + uBlend, y));
-    return c;
+  void tonesAt(float y, out vec3 ink, out vec3 ground) {
+    ink = uInk[0];
+    ground = uGround[0];
+    for (int i = 1; i < INKS; i++) {
+      float t = smoothstep(uFrom[i] - uBlend, uFrom[i] + uBlend, y);
+      ink = mix(ink, uInk[i], t);
+      ground = mix(ground, uGround[i], t);
+    }
   }
 `
 
@@ -119,12 +124,12 @@ const FILL_FRAG = /* glsl */ `
 /* The drafting table: one big sheet whose lines are worked out per pixel, so they stay hairline sharp. */
 const GRID_VERT = /* glsl */ `
   ${COLOUR}
-  varying vec3 vInk;
+  varying vec3 vInk, vTable;
   varying vec2 vPage;
   varying float vFar;
   void main() {
     vPage = vec2(position.x, -position.y);
-    vInk = inkAt(vPage.y);
+    tonesAt(vPage.y, vInk, vTable);
     vec4 p = modelViewMatrix * vec4(position, 1.0);
     vFar = -p.z;
     gl_Position = projectionMatrix * p;
@@ -132,10 +137,9 @@ const GRID_VERT = /* glsl */ `
 `
 const GRID_FRAG = /* glsl */ `
   precision highp float;
-  uniform vec3 uTable;
   uniform float uHere, uReach, uWidth, uPx, uGlow;
   uniform vec2 uHaze;
-  varying vec3 vInk;
+  varying vec3 vInk, vTable;
   varying vec2 vPage;
   varying float vFar;
   float rule(vec2 p, float step_, float px) {
@@ -164,27 +168,21 @@ const GRID_FRAG = /* glsl */ `
     float plus = cross_(vPage, 625.0, 15.0);
     float a = max(fine, main_) * (0.5 + 0.8 * lamp + uGlow * 0.5 * pool);
     a = max(a, plus * (0.45 + 0.5 * lamp));
-    vec3 c = uTable * (0.75 + 0.3 * lamp) + ink * (0.005 + 0.021 * lamp + 0.014 * uGlow * pool);
+    vec3 c = vTable * (0.62 + 0.55 * lamp) + ink * (0.005 + 0.021 * lamp + 0.014 * uGlow * pool);
     c += ink * a * fade;
     gl_FragColor = vec4(c, 1.0);
     #include <colorspace_fragment>
   }
 `
 
-/** Bright enough to read on the dark table, still the section's own colour. */
-function inkOf(THREE, hex) {
-  const hsl = new THREE.Color(hex).getHSL({}, THREE.SRGBColorSpace)
-  return new THREE.Color().setHSL(hsl.h, Math.max(hsl.s, 0.84), 0.62, THREE.SRGBColorSpace)
-}
-
-export function createBlueprint(THREE, { table, paper }) {
+export function createBlueprint(THREE, { paper }) {
   const shared = {
-    uTable: { value: table },
     uPencil: { value: paper.clone() },
     uScreen: { value: new THREE.Vector2(1, 1) },
     uPx: { value: 1 },
     uHaze: { value: new THREE.Vector2(1e5, 2e5) },
     uInk: { value: Array.from({ length: MAX_INKS }, () => new THREE.Color()) },
+    uGround: { value: Array.from({ length: MAX_INKS }, () => new THREE.Color()) },
     uFrom: { value: new Array(MAX_INKS).fill(1e9) },
     uBlend: { value: 300 },
   }
@@ -205,7 +203,10 @@ export function createBlueprint(THREE, { table, paper }) {
     const list = inks.slice(0, MAX_INKS)
     for (let i = 0; i < MAX_INKS; i++) {
       const s = list[Math.min(i, list.length - 1)]
-      if (s) shared.uInk.value[i].copy(inkOf(THREE, s.accent))
+      if (s) {
+        shared.uInk.value[i].set(s.ink)
+        shared.uGround.value[i].set(s.table)
+      }
       shared.uFrom.value[i] = i < list.length ? s.from : 1e9
     }
     shared.uBlend.value = blend
@@ -221,15 +222,15 @@ export function createBlueprint(THREE, { table, paper }) {
     grid.geometry.translate((x0 + x1) / 2, (y0 + y1) / 2, 0)
   }
 
-  /** The ink at one height of the page, the same sum the shaders do. */
+  /** The ink or the table at one height of the page, the same sum the shaders do. */
   const step = (a, b, x) => {
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
   }
-  function inkAt(y, out) {
-    out.copy(shared.uInk.value[0])
+  function toneAt(list, y, out) {
+    out.copy(list[0])
     const b = shared.uBlend.value
-    for (let i = 1; i < MAX_INKS; i++) out.lerp(shared.uInk.value[i], step(shared.uFrom.value[i] - b, shared.uFrom.value[i] + b, y))
+    for (let i = 1; i < MAX_INKS; i++) out.lerp(list[i], step(shared.uFrom.value[i] - b, shared.uFrom.value[i] + b, y))
     return out
   }
 
@@ -261,7 +262,7 @@ export function createBlueprint(THREE, { table, paper }) {
   /** Puts one object in the scene. Move it with `pose`. */
   function place(kind, scale) {
     const d = shapes(kind)
-    const own = { uColour: { value: new THREE.Color() }, uDrawn: { value: 0 }, uShow: { value: 1 }, uPencilled: { value: 0.2 }, uShrink: { value: 1 }, uHatch: { value: 1 } }
+    const own = { uColour: { value: new THREE.Color() }, uTable: { value: new THREE.Color() }, uDrawn: { value: 0 }, uShow: { value: 1 }, uPencilled: { value: 0.2 }, uShrink: { value: 1 }, uHatch: { value: 1 } }
     const mat = (v, f, more) => new THREE.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { ...shared, ...own }, transparent: true, side: THREE.DoubleSide, ...more })
     const lineMat = mat(LINE_VERT, LINE_FRAG, { depthWrite: false })
     const fillMat = mat(FILL_VERT, FILL_FRAG, {})
@@ -287,7 +288,7 @@ export function createBlueprint(THREE, { table, paper }) {
       return { p, g }
     })
     return {
-      kind, group, base: d.base, phase: kind.length * 1.7 + kind.charCodeAt(0), colour: own.uColour.value,
+      kind, group, base: d.base, phase: kind.length * 1.7 + kind.charCodeAt(0), colour: own.uColour.value, ground: own.uTable.value,
       /**
        * open: 0 put together, 1 pulled apart. drawn: 0 pencil, 1 fully inked. show: overall strength.
        * q: how far through its section the reader is; it drives the moving parts.
@@ -314,7 +315,9 @@ export function createBlueprint(THREE, { table, paper }) {
   }
 
   return {
-    grid, layout, inkAt, place,
+    grid, layout, place,
+    inkAt: (y, out) => toneAt(shared.uInk.value, y, out),
+    tableAt: (y, out) => toneAt(shared.uGround.value, y, out),
     light(here, glow) {
       grid.material.uniforms.uHere.value = here
       grid.material.uniforms.uGlow.value = glow

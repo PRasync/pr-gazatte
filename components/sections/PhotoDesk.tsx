@@ -26,7 +26,8 @@ export default function PhotoDesk() {
         </div>
 
         <div className="ps-lead">
-          <figure className="ps-big">
+          {/* Stays flat on the 3D page: raised, it ran into the raised title just above it */}
+          <figure className="ps-big" data-fly-flat="">
             <AlbumLink slug={lead.album.slug} title={lead.album.title} className="photo-frame ps-big-frame">
               <NpImage className="gallery-photo" src={photoUrl(lead.album.slug, lead.seq, 'medium')} alt={`${lead.album.label}, photo ${lead.seq}`} fill sizes="(max-width: 759px) 94vw, 720px" quality={80} />
             </AlbumLink>

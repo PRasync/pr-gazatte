@@ -15,7 +15,8 @@ export default function FlySection({ id, dek, scene, children }: { id?: ChapterI
       data-kicker={c ? `P.${c.page} · ${c.name}` : 'Small print'}
       data-dek={dek}
       data-scene={scene}
-      data-accent={c ? c.accent : '#C1272D'}
+      data-ink={c ? c.ink : '#B8A792'}
+      data-table={c ? c.table : '#0F0E0C'}
     >
       {children}
     </div>

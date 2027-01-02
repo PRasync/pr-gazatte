@@ -197,7 +197,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         kicker,
         dek: node.dataset.dek || '',
         scene: node.dataset.scene || '',
-        accent: node.dataset.accent || '#C1272D',
+        ink: node.dataset.ink || SEPIA,
+        table: node.dataset.table || '#14130f',
         side: i % 2 === 0 ? 'left' : 'right',
         page: (kicker.match(/P\.(\d+)/) || [, String(i + 1)])[1],
         lift: -1,
@@ -293,7 +294,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       // Contents run down the ruler on the side away from the strings
       const idxSide = left ? 'right' : 'left'
       const secHead = el('span', 'fly-ruler-sec', rulers[idxSide], '')
-      secHead.style.cssText = `top:${sec.top}px;--c:${sec.accent}`
+      secHead.style.cssText = `top:${sec.top}px;--c:${sec.ink}`
       const headTxt = wordsOf(sec.node.querySelector('h2, h1')).toLowerCase()
       sec.items.filter((it) => !headTxt || !(headTxt.includes(it.text.toLowerCase()) || it.text.toLowerCase().includes(headTxt))).forEach((it, k) => {
         const n = el('span', 'fly-ruler-num', rulers[idxSide], `<i>${esc(sec.page)}.${String(k + 1).padStart(2, '0')}</i> ${esc(it.text)}`)
@@ -307,7 +308,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         const lx = left ? -labelW - 16 : W + 16
         const ly = sec.top + 170
         const lab = el('div', 'fly-label', typeLayer)
-        lab.style.cssText = `left:${lx}px;top:${ly}px;width:${labelW}px;--lt:${labelW >= 200 ? 34 : 26}px;--c:${sec.accent};--ox:${left ? '100%' : '0%'};text-align:${left ? 'right' : 'left'}`
+        lab.style.cssText = `left:${lx}px;top:${ly}px;width:${labelW}px;--lt:${labelW >= 200 ? 34 : 26}px;--c:${sec.ink};--ox:${left ? '100%' : '0%'};text-align:${left ? 'right' : 'left'}`
         // The label names one item from the section (not the headline, which lifts on its own)
         const headText = wordsOf(sec.node.querySelector('h2, h1')).toLowerCase()
         const item = sec.items.find((it) => !headText.includes(it.text.toLowerCase()) && !it.text.toLowerCase().includes(headText || '\u0000'))
@@ -326,7 +327,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         // Light headline type (set on a dark band) gets dark paper so it stays readable
         const rgb = (getComputedStyle(head).color.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number)
         const light = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.6
-        t.style.cssText = `left:${r.x - pad}px;top:${r.y - pad}px;width:${r.w + pad * 2}px;--pad:${pad}px;--c:${sec.accent};--lift:0${light ? ';--paper:#0e0e0c' : ''}`
+        t.style.cssText = `left:${r.x - pad}px;top:${r.y - pad}px;width:${r.w + pad * 2}px;--pad:${pad}px;--c:${sec.ink};--lift:0${light ? ';--paper:#0e0e0c' : ''}`
         const layers = calm ? 2 : 4
         let edgesHtml = ''
         for (let k = layers; k >= 1; k--) edgesHtml += `<i class="fly-title-edge" style="--k:${k}"></i>`
@@ -360,7 +361,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         if (imgs[0]) picked.push({ ...imgs[0], kind: 'photo' })
         for (const f of picked) {
           const wrap = el('div', `fly-feature fly-feature-${f.kind}`, typeLayer)
-          wrap.style.cssText = `left:${f.r.x}px;top:${f.r.y}px;width:${f.r.w}px;height:${f.r.h}px;--c:${sec.accent};--lift:0;--sx:${left ? -1 : 1}`
+          wrap.style.cssText = `left:${f.r.x}px;top:${f.r.y}px;width:${f.r.w}px;height:${f.r.h}px;--c:${sec.ink};--lift:0;--sx:${left ? -1 : 1}`
           wrap.innerHTML = '<div class="fly-feature-shadow"></div><div class="fly-feature-lift"></div>'
           const copy = f.n.cloneNode(true)
           copy.removeAttribute('id')
@@ -390,8 +391,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
   let strung = null
   let wires = []
   let wireMat = null
-  const TABLE = new THREE.Color('#12110f')
-  const bg = TABLE.clone()
+  const bg = new THREE.Color('#14130f') // behind the table, always the table's colour where you are
   const WIRE_PTS = 44
 
   function disposeTree(o) {
@@ -481,13 +481,13 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
     const { W, H, vw, vh, P, calm, sections, gaps } = state
     const gapH = gaps[0]?.height || 250
     if (!blueprint) {
-      blueprint = createBlueprint(THREE, { table: TABLE, paper: new THREE.Color(CREAM) })
+      blueprint = createBlueprint(THREE, { paper: new THREE.Color(CREAM) })
       inner.add(blueprint.grid)
     }
     blueprint.layout({
       W, H, vh, P,
       // Phones: one ink runs into the next inside the gap. Computers: around the line between two sections.
-      inks: sections.map((q) => ({ accent: q.accent, from: calm && q.i ? q.top - gapH * 0.5 : q.top })),
+      inks: sections.map((q) => ({ ink: q.ink, table: q.table, from: calm && q.i ? q.top - gapH * 0.5 : q.top })),
       blend: calm ? gapH * 0.4 : vh * 0.3,
       width: vw, height: vh, pxRatio: renderer.getPixelRatio(),
     })
@@ -534,6 +534,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         show = rise > -0.2 && rise < 1.6 ? 1 : 0
         // It starts in the ink of the page you are leaving and turns into the next one as it rises
         if (show) blueprint.inkAt(lerp(p.gap.top - 30, p.gap.top + p.gap.height + 30, smooth((rise - 0.24) / 0.3)), p.obj.colour)
+        if (show) blueprint.tableAt(p.gap.top + p.gap.height / 2, p.obj.ground)
       } else {
         const { sec } = p
         const into = mid - sec.top
@@ -553,6 +554,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
         above = Math.atan2((mid - p.y) * Math.cos(lean), far)
         // Arrives in the last section's ink, then keeps its own
         if (show > 0.01) blueprint.inkAt(clamp(mid, sec.top - vh * 0.3, sec.top + Math.max(vh * 0.3, sec.height - vh * 0.3)), p.obj.colour)
+        if (show > 0.01) blueprint.tableAt(p.y, p.obj.ground)
       }
       if (still) [drawn, open] = [1, 0]
       const bob = still ? 0 : Math.sin(t * 0.7 + p.z + p.obj.phase) * 3 * p.scale
@@ -567,6 +569,7 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       if (!show) p.obj.group.visible = false
     }
     blueprint.inkAt(mid, INK_NOW)
+    blueprint.tableAt(mid, bg)
     if (wireMat) wireMat.color.copy(PAPER).lerp(INK_NOW, 0.35)
     blueprint.light(mid, state.pulse)
   }
@@ -859,8 +862,8 @@ export function createFlyover({ root, THREE, homeHref = '/', onEvent = () => {} 
       const total = new Set(state.sections.filter((x) => /P\.\d+/.test(x.kicker)).map((x) => x.page)).size
       hudDepth.textContent = /P\.\d+/.test(sec.kicker) ? `P.${sec.page} / ${total}` : ''
       hudSection.textContent = sec.title || sec.kicker || 'Front page'
-      root.style.setProperty('--chapter', sec.accent)
-      const [r, gg, b] = hexToRgb(sec.accent.startsWith('#') ? sec.accent : SEPIA)
+      root.style.setProperty('--chapter', sec.ink)
+      const [r, gg, b] = hexToRgb(sec.ink.startsWith('#') ? sec.ink : SEPIA)
       root.style.setProperty('--chapter-rgb', `${r},${gg},${b}`)
     }
   }
